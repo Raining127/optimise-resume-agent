@@ -1,0 +1,9 @@
+packages:
+  - "packages/*"
+
+# 将 @types/* 提升至根 node_modules/@types，确保 TypeScript 7 与 VS Code 能解析 @types/express 的传递依赖（如 express-serve-static-core）
+publicHoistPattern:
+  - "*types*"
+
+allowBuilds:
+  esbuild: true

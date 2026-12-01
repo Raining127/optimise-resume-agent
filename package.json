@@ -1,0 +1,16 @@
+{
+  "name": "resume-agent-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI 简历优化 Agent 全栈项目（pnpm Monorepo）",
+  "scripts": {
+    "dev": "concurrently -n backend,frontend -c cyan,magenta \"pnpm dev:backend\" \"pnpm dev:frontend\"",
+    "dev:backend": "pnpm --filter @resume-agent/backend dev",
+    "dev:frontend": "pnpm --filter @resume-agent/frontend dev",
+    "typecheck": "pnpm --filter @resume-agent/shared typecheck && pnpm --filter @resume-agent/backend typecheck && pnpm --filter @resume-agent/frontend typecheck",
+    "build:frontend": "pnpm --filter @resume-agent/frontend build"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

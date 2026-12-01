@@ -1,0 +1,25 @@
+{
+  "name": "resume-agent-step1-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "从 0 到 1 学习简历优化 Agent：两阶段流式点评 + Chroma RAG 检索最小实战 Demo",
+  "scripts": {
+    "step1": "tsx src/1-basic-review.ts",
+    "step2": "tsx src/2-rebuild-kb.ts",
+    "step3": "tsx src/3-rag-review.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@langchain/core": "^1.5.1",
+    "@langchain/google-genai": "^2.3.7",
+    "chromadb": "^3.5.0",
+    "dotenv": "^18.0.10",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

@@ -7,6 +7,7 @@ interface StreamOutputProps {
   phase: StreamPhase;
   statusMessage: string;
   modelUsed: string | null;
+  title?: string;
 }
 
 export function StreamOutput({
@@ -14,6 +15,7 @@ export function StreamOutput({
   phase,
   statusMessage,
   modelUsed,
+  title = 'Phase 1 · AI 深度文字点评（SSE 流式输出）',
 }: StreamOutputProps) {
   if (!text && phase === 'idle') return null;
 
@@ -25,9 +27,7 @@ export function StreamOutput({
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-3.5">
         <div className="flex items-center gap-2">
           <Sparkles className="h-4 w-4 text-indigo-600" />
-          <h2 className="text-sm font-semibold text-slate-900">
-            Phase 1 · AI 深度文字点评（SSE 流式输出）
-          </h2>
+          <h2 className="text-sm font-semibold text-slate-900">{title}</h2>
         </div>
 
         <div className="flex items-center gap-2">

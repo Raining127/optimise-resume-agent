@@ -79,3 +79,20 @@
 - **现象**：`packages/backend` 执行 `tsc --noEmit` 时，Express 的 `Response` 类型提示找不到 `setHeader`、`status`、`write`、`end` 等方法。
 - **根因**：`@types/express` 依赖传递类型包 `@types/express-serve-static-core`，pnpm 严格依赖隔离下未提升到根 `node_modules/@types`，TypeScript 7 未能顺着 symlink 解析到子类型。
 - **解法**：在 `pnpm-workspace.yaml` 中添加 `publicHoistPattern: ["*types*"]` 并重新 `pnpm install`，让 TypeScript 与 VS Code 都能稳定解析所有传递 `@types/*`。
+
+---
+
+## 11. 全栈新增必填字段后，Vite 热更新导致页面白屏（`Cannot read properties of undefined`）
+- **现象**：在 `shared` 和前端新增 `item.changeType` 字段并映射到字典 `CHANGE_TYPE_STYLE[item.changeType].badge` 后，保存代码触发 Vite HMR，页面直接白屏报错 `Cannot read properties of undefined (reading 'badge')`。
+- **根因**：
+  1. Vite 热更新会保留组件内存里改代码前的旧 state 数据，旧数据里没有新加的 `changeType` 字段（为 `undefined`），字典取值失败；
+  2. 若后端未重启加载最新 Schema，接口返回的依然是旧结构。
+- **解法**：
+  1. 前端字典映射渲染务必做**防御式判断**（如 `{changeTypeStyle && (<span ... />)}`），既兼容 HMR 旧状态，也防止线上灰度发布前后端短暂不同步时整页白屏；
+  2. 修改共享 Schema 后同步重启后端并刷新页面重新发起请求。
+
+---
+
+## 12. 公开仓库保护：本地测试简历散落在 `data/` 根目录未命中 `data/uploads/` 忽略规则
+- **现象**：`.gitignore` 原本只忽略了 `data/uploads/`，本地放入 `data/test-resume.pdf` 测试文件后在 `git status` 中暴露，若直接推送公开仓库会泄露隐私。
+- **解法**：将 `.gitignore` 收紧为忽略整个 `data/` 目录，提交前习惯检查 `git status -s` 确认无个人 PDF 或 `.env` 混入。

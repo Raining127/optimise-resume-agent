@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type {
   SSEDonePayload,
   SSEErrorPayload,
@@ -48,6 +48,14 @@ export function useSSE<TStructured>(options: UseSSEOptions<TStructured>) {
 
   const isStreaming =
     phase === 'retrieving' || phase === 'streaming' || phase === 'structuring';
+
+  // 组件卸载（例如用户中途切换路由页面）时主动断开流，联动后端取消 LLM 推理
+  useEffect(() => {
+    return () => {
+      abortRef.current?.abort();
+      abortRef.current = null;
+    };
+  }, []);
 
   const stop = useCallback(() => {
     abortRef.current?.abort();
@@ -121,8 +129,8 @@ export function useSSE<TStructured>(options: UseSSEOptions<TStructured>) {
             setPhase('streaming');
             setStatusMessage(
               payload.references.length > 0
-                ? `已命中 ${payload.references.length} 份参考标杆，AI 正在逐字点评...`
-                : 'AI 正在逐字生成专业点评...',
+                ? `已命中 ${payload.references.length} 份参考标杆，AI 正在逐字生成...`
+                : 'AI 正在逐字生成专业分析...',
             );
             optionsRef.current.onRetrieved?.(payload);
             break;
@@ -130,7 +138,12 @@ export function useSSE<TStructured>(options: UseSSEOptions<TStructured>) {
           case 'thinking': {
             const payload = parsed as SSEThinkingPayload;
             setStatusMessage(payload.message);
-            if (payload.message.includes('评分卡')) {
+            if (
+              payload.message.includes('评分卡') ||
+              payload.message.includes('对比卡片') ||
+              payload.message.includes('对比清单') ||
+              payload.message.includes('结构化')
+            ) {
               setPhase('structuring');
             }
             break;
@@ -152,7 +165,7 @@ export function useSSE<TStructured>(options: UseSSEOptions<TStructured>) {
             const payload = parsed as SSEDonePayload;
             if (payload.modelUsed) setModelUsed(payload.modelUsed);
             setPhase('done');
-            setStatusMessage('点评与评分卡已全部生成');
+            setStatusMessage('流式分析与结构化结果已全部生成');
             optionsRef.current.onDone?.(payload);
             break;
           }

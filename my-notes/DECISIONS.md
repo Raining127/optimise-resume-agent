@@ -67,3 +67,28 @@
 - **决策**：
   - `/api/health` 探活限时 2.5 秒，快速回报右上角“后端在线 / Chroma 未连接”状态；
   - 在线 RAG 检索每步套用超时保护，连接失败时自动附带 `warning` 降级为“纯模型点评”，不阻断核心主流程。
+
+---
+
+## ADR-09：为什么阶段 3-A 简历优化暂不引入 LangGraph `StateGraph`？
+- **背景**：原架构文档中提及用 LangGraph 编排各 Agent，但目前「简历点评」与「简历优化」的执行链路都是固定的笔直线型流水线（`RAG → Phase 1 流式 → Phase 2 结构化`）。
+- **决策**：继续沿用轻量原生 TypeScript 异步函数编排，不为了套框架强行引入 `StateGraph`。
+- **理由**：原生函数接 SSE 流式回调最直白、零额外抽象层、排错极快；LangGraph 真正发挥价值的场景是**条件分支路由、质检打回重写循环（Reflection）或人工审批暂停**，等业务出现这类非线性需求时再按需引入（避免过度设计）。
+
+---
+
+## ADR-10：多页应用如何共享简历上下文并防止切页浪费 Token？
+- **背景**：扩展出 `/review` 与 `/optimize` 多个页面后，存在两个典型体验与成本问题：① 用户点评完想去优化还要重新上传文件；② 用户在 AI 流式输出到一半时点击顶栏切页，后端若不知情会继续跑完整个推理白烧 Token。
+- **决策**：
+  - 引入 `react-router-dom` 抽离顶层 `AppLayout`（统一导航与单次 `/api/health` 探活）；
+  - 引入 `zustand` 编写轻量 `useWorkspaceStore` 共享 `uploadResult` / `pastedText` / `jobDescription` / `model`，并使用选择器写法避免无关重渲染；
+  - 在通用 `useSSE` Hook 的 `useEffect` 卸载清理函数中主动调用 `abortRef.current?.abort()`，联动 Express `res.on('close')` 立即中止后端推理。
+
+---
+
+## ADR-11：简历优化如何用「契约 + Prompt + UI」三层联防大模型幻觉？
+- **背景**：不同于“只打分”的点评场景，简历优化要产出可直接复用的改写文案，大模型极易“好心办坏事”——凭空编造业绩数字（如“提速 60%”）或把 RAG 参考简历的经历张冠李戴。
+- **决策**：三层协同兜底：
+  1. **Schema 契约层**（`optimize.schema.ts`）：在 `.describe()` 明确缺失模块统一填 `"[当前简历缺失此项]"`、缺失量化数据用 `"[待补充: 例如 XX%]"`，并新增必填枚举 `changeType` 标注改写意图；
+  2. **Prompt 层**（`optimize.prompt.ts`）：严禁捏造原文与虚假数字，明确参考简历只能借鉴结构不能照搬经历；
+  3. **前端 UI 层**（`OptimizeResultView.tsx`）：正则识别 `[待补充:...]` 渲染成醒目的黄色提醒块，并对新增字段做防御式渲染（`changeTypeStyle && (...)`）防旧数据白屏。

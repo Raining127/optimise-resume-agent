@@ -5,6 +5,7 @@ import { ensureUploadDir } from './utils/file.utils.js';
 import { healthRouter } from './routes/health.routes.js';
 import { uploadRouter } from './routes/upload.routes.js';
 import { reviewRouter } from './routes/review.routes.js';
+import { optimizeRouter } from './routes/optimize.routes.js';
 
 const app = express();
 
@@ -14,10 +15,11 @@ app.use(express.json({ limit: '5mb' }));
 // 确保上传目录就绪
 ensureUploadDir();
 
-// 挂载核心路由（阶段 2 闭环：健康检查 + 文件上传解析 + 流式简历点评）
+// 挂载核心路由（健康检查 + 文件上传解析 + 流式简历点评 + 流式简历优化）
 app.use('/api/health', healthRouter);
 app.use('/api/upload', uploadRouter);
 app.use('/api/review', reviewRouter);
+app.use('/api/optimize', optimizeRouter);
 
 // 全局兜底错误处理
 app.use(

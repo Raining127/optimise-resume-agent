@@ -1,0 +1,1112 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Resume Agent · 交互式架构与数据流图谱</title>
+    <style>
+      :root {
+        --bg: #f8fafc;
+        --card: #ffffff;
+        --border: #e2e8f0;
+        --text: #0f172a;
+        --muted: #64748b;
+        --indigo: #4f46e5;
+        --indigo-soft: #eef2ff;
+        --emerald: #059669;
+        --emerald-soft: #ecfdf5;
+        --amber: #d97706;
+        --amber-soft: #fffbeb;
+        --rose: #e11d48;
+        --rose-soft: #fff1f2;
+        --sky: #0284c7;
+        --sky-soft: #f0f9ff;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+          "Microsoft YaHei", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+      }
+
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 24px;
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .brand h1 {
+        margin: 0;
+        font-size: 16px;
+      }
+
+      .brand p {
+        margin: 2px 0 0;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .tabs {
+        display: flex;
+        gap: 6px;
+        background: #f1f5f9;
+        padding: 4px;
+        border-radius: 10px;
+      }
+
+      .tab-btn {
+        border: none;
+        background: transparent;
+        padding: 7px 14px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #475569;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+
+      .tab-btn.active {
+        background: #fff;
+        color: var(--indigo);
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      }
+
+      .zoom-bar {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .zoom-btn {
+        border: 1px solid var(--border);
+        background: #fff;
+        color: var(--text);
+        border-radius: 8px;
+        padding: 6px 10px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .zoom-btn:hover {
+        border-color: var(--indigo);
+        color: var(--indigo);
+      }
+
+      .zoom-label {
+        font-size: 12px;
+        color: var(--muted);
+        min-width: 44px;
+        text-align: center;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 1fr 340px;
+        height: calc(100vh - 67px);
+      }
+
+      @media (max-width: 1024px) {
+        .layout {
+          grid-template-columns: 1fr;
+          height: auto;
+        }
+      }
+
+      .canvas-wrap {
+        position: relative;
+        overflow: auto;
+        padding: 24px;
+        background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+        background-size: 20px 20px;
+      }
+
+      .stage {
+        transform-origin: top left;
+        transition: transform 0.12s ease-out;
+        min-width: 780px;
+        max-width: 1080px;
+        margin: 0 auto;
+      }
+
+      .panel {
+        display: none;
+      }
+
+      .panel.active {
+        display: block;
+      }
+
+      /* 图 1 分层建筑风格 */
+      .layer {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 16px 18px;
+        margin-bottom: 14px;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+      }
+
+      .layer-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+      }
+
+      .layer-title {
+        font-size: 14px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .pill {
+        font-size: 11px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-weight: 600;
+      }
+
+      .pill-indigo {
+        background: var(--indigo-soft);
+        color: var(--indigo);
+      }
+
+      .pill-emerald {
+        background: var(--emerald-soft);
+        color: var(--emerald);
+      }
+
+      .pill-amber {
+        background: var(--amber-soft);
+        color: var(--amber);
+      }
+
+      .pill-sky {
+        background: var(--sky-soft);
+        color: var(--sky);
+      }
+
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .node {
+        border: 1.5px solid var(--border);
+        background: #f8fafc;
+        border-radius: 12px;
+        padding: 12px 14px;
+        cursor: pointer;
+        transition: all 0.15s;
+        text-align: left;
+      }
+
+      .node:hover {
+        border-color: var(--indigo);
+        background: #fff;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.08);
+      }
+
+      .node.selected {
+        border-color: var(--indigo);
+        background: var(--indigo-soft);
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+      }
+
+      .node-tag {
+        display: inline-block;
+        font-size: 10px;
+        font-weight: 700;
+        padding: 2px 6px;
+        border-radius: 6px;
+        margin-bottom: 6px;
+      }
+
+      .tag-shared {
+        background: #ede9fe;
+        color: #6d28d9;
+      }
+
+      .tag-base {
+        background: #dbeafe;
+        color: #1d4ed8;
+      }
+
+      .tag-feat {
+        background: #dcfce7;
+        color: #15803d;
+      }
+
+      .tag-ext {
+        background: #fef3c7;
+        color: #b45309;
+      }
+
+      .node-title {
+        font-size: 13px;
+        font-weight: 700;
+        margin: 0 0 4px;
+      }
+
+      .node-desc {
+        font-size: 12px;
+        color: var(--muted);
+        margin: 0;
+        line-height: 1.45;
+      }
+
+      .arrow-down {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin: 6px 0 12px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--indigo);
+      }
+
+      /* 图 2 时间线步骤流 */
+      .timeline {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .phase-banner {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--indigo);
+        background: var(--indigo-soft);
+        border: 1px solid #c7d2fe;
+        padding: 6px 12px;
+        border-radius: 10px;
+        display: inline-block;
+        margin-top: 6px;
+      }
+
+      .step-row {
+        display: grid;
+        grid-template-columns: 42px 150px 1fr 190px;
+        align-items: center;
+        gap: 12px;
+        background: #fff;
+        border: 1.5px solid var(--border);
+        border-radius: 12px;
+        padding: 12px 14px;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+
+      .step-row:hover {
+        border-color: var(--indigo);
+        box-shadow: 0 4px 10px rgba(79, 70, 229, 0.08);
+      }
+
+      .step-row.selected {
+        border-color: var(--indigo);
+        background: var(--indigo-soft);
+      }
+
+      .step-num {
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+        background: var(--indigo);
+        color: #fff;
+        font-weight: 700;
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .step-actor {
+        font-size: 12px;
+        font-weight: 700;
+        color: #334155;
+      }
+
+      .step-action {
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .step-sub {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+
+      .step-data {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 11px;
+        background: #f1f5f9;
+        color: #334155;
+        padding: 6px 8px;
+        border-radius: 8px;
+        word-break: break-all;
+      }
+
+      /* 图 3 护栏引擎图 */
+      .engine-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .engine-card {
+        display: grid;
+        grid-template-columns: 1fr 290px;
+        gap: 14px;
+        background: #fff;
+        border: 1.5px solid var(--border);
+        border-radius: 14px;
+        padding: 16px;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+
+      .engine-card:hover {
+        border-color: var(--indigo);
+      }
+
+      .engine-card.selected {
+        border-color: var(--indigo);
+        background: #fafaff;
+      }
+
+      .guard-box {
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-size: 12px;
+        line-height: 1.5;
+        background: var(--amber-soft);
+        border: 1px solid #fde68a;
+        color: #92400e;
+      }
+
+      .guard-box strong {
+        display: block;
+        margin-bottom: 3px;
+        color: #78350f;
+      }
+
+      /* 右侧详情栏 */
+      .inspector {
+        border-left: 1px solid var(--border);
+        background: #fff;
+        padding: 20px;
+        overflow-y: auto;
+      }
+
+      .inspector h2 {
+        margin: 0 0 6px;
+        font-size: 16px;
+      }
+
+      .inspector-badge {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--indigo-soft);
+        color: var(--indigo);
+        margin-bottom: 12px;
+      }
+
+      .info-block {
+        margin-top: 14px;
+        padding: 12px;
+        border-radius: 12px;
+        background: #f8fafc;
+        border: 1px solid var(--border);
+      }
+
+      .info-block h3 {
+        margin: 0 0 6px;
+        font-size: 12px;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+
+      .info-block p,
+      .info-block li {
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.6;
+        color: #1e293b;
+      }
+
+      .info-block ul {
+        margin: 0;
+        padding-left: 18px;
+      }
+
+      .code-path {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12px;
+        background: #e2e8f0;
+        padding: 2px 6px;
+        border-radius: 6px;
+        display: inline-block;
+        margin-top: 4px;
+        word-break: break-all;
+      }
+
+      .hint {
+        margin-top: 16px;
+        font-size: 12px;
+        color: var(--muted);
+        border-top: 1px dashed var(--border);
+        padding-top: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <h1>Resume Agent · 架构与数据流图谱</h1>
+        <p>点击任意卡片查看对应文件路径、核心函数与大白话说明（离线可用）</p>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="map">图 1 · 模块分层地图</button>
+        <button class="tab-btn" data-tab="flow">图 2 · 端到端数据流</button>
+        <button class="tab-btn" data-tab="engine">图 3 · Agent 5 道护栏</button>
+      </div>
+
+      <div class="zoom-bar">
+        <button class="zoom-btn" id="zoom-out">－ 缩小</button>
+        <span class="zoom-label" id="zoom-val">100%</span>
+        <button class="zoom-btn" id="zoom-in">＋ 放大</button>
+        <button class="zoom-btn" id="zoom-reset">复位</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <div class="canvas-wrap">
+        <div class="stage" id="stage">
+          <!-- 图 1：静态模块分层地图 -->
+          <section class="panel active" id="panel-map">
+            <div class="layer">
+              <div class="layer-head">
+                <div class="layer-title">
+                  <span>1. 共享契约层（唯一事实来源）</span>
+                  <span class="pill pill-indigo">packages/shared</span>
+                </div>
+                <span style="font-size: 12px; color: #64748b"
+                  >改一份 Schema，前后端类型 + 入参校验 + Gemini 输出三处同步生效</span
+                >
+              </div>
+              <div class="grid-3">
+                <div class="node" data-id="shared-api">
+                  <span class="node-tag tag-shared">公共契约</span>
+                  <p class="node-title">api.schema.ts</p>
+                  <p class="node-desc">模型列表、上传响应、6 种 SSE 事件类型定义</p>
+                </div>
+                <div class="node" data-id="shared-review">
+                  <span class="node-tag tag-shared">点评契约</span>
+                  <p class="node-title">review.schema.ts</p>
+                  <p class="node-desc">点评请求校验 + 四维评分卡与 missingKeywords 图纸</p>
+                </div>
+                <div class="node" data-id="shared-optimize">
+                  <span class="node-tag tag-shared">优化契约</span>
+                  <p class="node-title">optimize.schema.ts</p>
+                  <p class="node-desc">优化请求校验 + 逐段 Diff 改写与 ATS 关键词图纸</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="arrow-down">⬇ z.infer 自动推导 TypeScript 类型给前端 & 后端 ⬇</div>
+
+            <div class="layer">
+              <div class="layer-head">
+                <div class="layer-title">
+                  <span>2. 前端工作台（React + Vite + Tailwind）</span>
+                  <span class="pill pill-sky">packages/frontend (:5173)</span>
+                </div>
+                <span style="font-size: 12px; color: #64748b"
+                  >绿色为业务页面，蓝色为全站共享的公共底座</span
+                >
+              </div>
+              <div class="grid-3" style="margin-bottom: 10px">
+                <div class="node" data-id="fe-layout">
+                  <span class="node-tag tag-base">公共底座</span>
+                  <p class="node-title">App.tsx & AppLayout</p>
+                  <p class="node-desc">多页路由导航 + 顶层统一 /api/health 探活</p>
+                </div>
+                <div class="node" data-id="fe-review">
+                  <span class="node-tag tag-feat">业务页面</span>
+                  <p class="node-title">ReviewPage + ScoreCard</p>
+                  <p class="node-desc">简历点评、多维评分卡、「带此简历去优化」跳转</p>
+                </div>
+                <div class="node" data-id="fe-optimize">
+                  <span class="node-tag tag-feat">业务页面</span>
+                  <p class="node-title">OptimizePage + Diff 视图</p>
+                  <p class="node-desc">逐段原文 vs 改写对比、优先级筛选、一键复制</p>
+                </div>
+              </div>
+              <div class="grid-3">
+                <div class="node" data-id="fe-store">
+                  <span class="node-tag tag-base">跨页共享</span>
+                  <p class="node-title">useWorkspaceStore (Zustand)</p>
+                  <p class="node-desc">共享已上传 fileId、粘贴文本、JD 和选中模型</p>
+                </div>
+                <div class="node" data-id="fe-sse">
+                  <span class="node-tag tag-base">流式引擎</span>
+                  <p class="node-title">useSSE&lt;TStructured&gt;</p>
+                  <p class="node-desc">fetch + ReadableStream 断行 buffer + 切页自动中止</p>
+                </div>
+                <div class="node" data-id="fe-ui">
+                  <span class="node-tag tag-base">公共积木</span>
+                  <p class="node-title">FileUpload / Rag / Stream</p>
+                  <p class="node-desc">上传组件、RAG 命中卡片、打字机 Markdown 输出</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="arrow-down">⬇ HTTP POST /api/*（经 Vite Proxy 转发，SSE 长连接推流）⬇</div>
+
+            <div class="layer">
+              <div class="layer-head">
+                <div class="layer-title">
+                  <span>3. 后端服务层（Express + LangChain）</span>
+                  <span class="pill pill-emerald">packages/backend (:3001)</span>
+                </div>
+                <span style="font-size: 12px; color: #64748b"
+                  >路由只管接线，Agent 只管编排，Prompt 独立存放</span
+                >
+              </div>
+              <div class="grid-3" style="margin-bottom: 10px">
+                <div class="node" data-id="be-upload">
+                  <span class="node-tag tag-base">文件解析</span>
+                  <p class="node-title">upload.routes + pdf-worker</p>
+                  <p class="node-desc">multer 存盘 + 纯净 Node 子进程解析 PDF / mammoth 析 Word</p>
+                </div>
+                <div class="node" data-id="be-review">
+                  <span class="node-tag tag-feat">点评业务</span>
+                  <p class="node-title">review.routes → review.agent</p>
+                  <p class="node-desc">RAG + 流式点评 + ReviewResultSchema 评分卡</p>
+                </div>
+                <div class="node" data-id="be-optimize">
+                  <span class="node-tag tag-feat">优化业务</span>
+                  <p class="node-title">optimize.routes → optimize.agent</p>
+                  <p class="node-desc">RAG + 流式精修 + 防幻觉逐段改写清单</p>
+                </div>
+              </div>
+              <div class="grid-3">
+                <div class="node" data-id="be-sse">
+                  <span class="node-tag tag-base">推流中间件</span>
+                  <p class="node-title">sse.middleware.ts</p>
+                  <p class="node-desc">统一封装 6 种 SSE 事件 + res.on('close') 断连信号</p>
+                </div>
+                <div class="node" data-id="be-rag">
+                  <span class="node-tag tag-base">RAG 检索层</span>
+                  <p class="node-title">rag/vectorstore.ts</p>
+                  <p class="node-desc">Chroma 原生客户端余弦检索 Top-5 + 超时优雅降级</p>
+                </div>
+                <div class="node" data-id="be-llm">
+                  <span class="node-tag tag-base">模型工厂</span>
+                  <p class="node-title">config/llm.config.ts</p>
+                  <p class="node-desc">maxRetries:1 + 超时 + 503/429 自动降级 + 内容块提取</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="arrow-down">⬇ 外部依赖调用 ⬇</div>
+
+            <div class="layer">
+              <div class="layer-head">
+                <div class="layer-title">
+                  <span>4. 外部基础设施</span>
+                  <span class="pill pill-amber">Chroma + Gemini API</span>
+                </div>
+              </div>
+              <div class="grid-2">
+                <div class="node" data-id="ext-chroma">
+                  <span class="node-tag tag-ext">向量数据库</span>
+                  <p class="node-title">本地 Chroma (:8000)</p>
+                  <p class="node-desc">集合 resume-kb-gemini（484 份简历，2395 个文本块）</p>
+                </div>
+                <div class="node" data-id="ext-gemini">
+                  <span class="node-tag tag-ext">大模型 API</span>
+                  <p class="node-title">Google Gemini API</p>
+                  <p class="node-desc">主 gemini-3.8-flash / 备 gemini-3.5-flash-lite / Embedding 001</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 图 2：端到端时序调用流 -->
+          <section class="panel" id="panel-flow">
+            <div class="timeline">
+              <div><span class="phase-banner">阶段 A · 上传解析与全局缓存</span></div>
+              <div class="step-row" data-id="be-upload">
+                <div class="step-num">1</div>
+                <div class="step-actor">前端 → /api/upload</div>
+                <div>
+                  <div class="step-action">拖拽上传 PDF/DOCX，后端解析纯文本</div>
+                  <div class="step-sub">pdf-worker.cjs 独立子进程提取文字，避开 tsx 冲突</div>
+                </div>
+                <div class="step-data">返回: { fileId, extractedText }</div>
+              </div>
+
+              <div class="step-row" data-id="fe-store">
+                <div class="step-num">2</div>
+                <div class="step-actor">useWorkspaceStore</div>
+                <div>
+                  <div class="step-action">写入 Zustand 全局工作区并跨页共享</div>
+                  <div class="step-sub">在点评页点击「带此简历去逐段优化」，跳 /optimize 无需重传</div>
+                </div>
+                <div class="step-data">store: { uploadResult, jobDescription, model }</div>
+              </div>
+
+              <div><span class="phase-banner">阶段 B · 发起流式优化与 RAG 检索</span></div>
+              <div class="step-row" data-id="fe-sse">
+                <div class="step-num">3</div>
+                <div class="step-actor">useSSE → Express</div>
+                <div>
+                  <div class="step-action">POST /api/optimize/stream 建立 SSE 长连接</div>
+                  <div class="step-sub">Zod safeParse 校验入参 → setupSSE 设响应头并 flushHeaders</div>
+                </div>
+                <div class="step-data">body: { fileId, jobDescription, model }</div>
+              </div>
+
+              <div class="step-row" data-id="be-rag">
+                <div class="step-num">4</div>
+                <div class="step-actor">Agent → Chroma</div>
+                <div>
+                  <div class="step-action">gemini-embedding-001 向量化并检索 Top-5 标杆</div>
+                  <div class="step-sub">命中后立刻推给前端渲染参考标杆；超时则降级不阻塞</div>
+                </div>
+                <div class="step-data">SSE event: retrieved</div>
+              </div>
+
+              <div><span class="phase-banner">阶段 C · 两阶段生成（流式体验 + 严格 JSON）</span></div>
+              <div class="step-row" data-id="be-llm">
+                <div class="step-num">5</div>
+                <div class="step-actor">Phase 1 流式推理</div>
+                <div>
+                  <div class="step-action">llm.stream() 逐字推送自然语言精修思路</div>
+                  <div class="step-sub">extractChunkText 过滤思考块 → 前端 buffer 拼行渲染 Markdown</div>
+                </div>
+                <div class="step-data">SSE event: token (高频)</div>
+              </div>
+
+              <div class="step-row" data-id="be-optimize">
+                <div class="step-num">6</div>
+                <div class="step-actor">Phase 2 结构化</div>
+                <div>
+                  <div class="step-action">把 Phase 1 全文一起喂给模型生成严格 JSON</div>
+                  <div class="step-sub">withStructuredOutput(OptimizeResultSchema) + 二次 parse 校验</div>
+                </div>
+                <div class="step-data">SSE event: structured → done</div>
+              </div>
+
+              <div class="step-row" data-id="fe-optimize">
+                <div class="step-num">7</div>
+                <div class="step-actor">OptimizeResultView</div>
+                <div>
+                  <div class="step-action">渲染双栏原文 vs 改写卡片、优先级筛选与 ATS 标签</div>
+                  <div class="step-sub">自动高亮 [待补充: ...] 占位符，提供一键复制</div>
+                </div>
+                <div class="step-data">类型: OptimizeResult</div>
+              </div>
+
+              <div><span class="phase-banner">异常与中止分支（随时可触发）</span></div>
+              <div class="step-row" data-id="be-sse">
+                <div class="step-num" style="background: #e11d48">!</div>
+                <div class="step-actor">停止按钮 / 切页</div>
+                <div>
+                  <div class="step-action">AbortController.abort() 联动后端立即取消推理</div>
+                  <div class="step-sub">Express res.on('close') 触发 sse.signal，立刻停止请求省 Token</div>
+                </div>
+                <div class="step-data">signal.aborted === true</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 图 3：微观引擎 5 道护栏 -->
+          <section class="panel" id="panel-engine">
+            <div class="engine-list">
+              <div class="engine-card" data-id="be-rag">
+                <div>
+                  <span class="pill pill-indigo">Step 1 · RAG 检索</span>
+                  <h3 style="margin: 8px 0 4px; font-size: 15px">searchSimilarResumes(resumeText, 5)</h3>
+                  <p style="margin: 0; font-size: 13px; color: #475569; line-height: 1.6">
+                    先将简历截断并调用 <code>gemini-embedding-001</code> 算出向量，再去 Chroma
+                    集合 <code>resume-kb-gemini</code> 按余弦距离找出最像的 5 份标杆片段。
+                  </p>
+                </div>
+                <div class="guard-box">
+                  <strong>护栏 1 · 外部依赖超时与降级</strong>
+                  Chroma 未启动或响应超时时，绝不拖死主流程，自动附带 warning 降级为“纯行业标杆分析”。
+                </div>
+              </div>
+
+              <div class="engine-card" data-id="be-llm">
+                <div>
+                  <span class="pill pill-emerald">Step 2 · Phase 1 流式推理</span>
+                  <h3 style="margin: 8px 0 4px; font-size: 15px">runWithFallback + createGeminiChat(true)</h3>
+                  <p style="margin: 0; font-size: 13px; color: #475569; line-height: 1.6">
+                    把参考标杆、JD、待优化简历用显式 <code>===</code> 分隔符拼进 Prompt，先流式吐字，让用户
+                    1~2 秒就看到内容，消除白屏焦虑。
+                  </p>
+                </div>
+                <div class="guard-box">
+                  <strong>护栏 2 · 防假死 &amp; 主备自动降级</strong>
+                  显式设 <code>maxRetries: 1</code> + 90s 超时信号；主模型 <code>gemini-3.8-flash</code> 遇 503/429 自动切
+                  <code>gemini-3.5-flash-lite</code>。
+                </div>
+              </div>
+
+              <div class="engine-card" data-id="be-llm">
+                <div>
+                  <span class="pill pill-sky">Step 2.5 · 流式消费与中断</span>
+                  <h3 style="margin: 8px 0 4px; font-size: 15px">extractChunkText() + signal.aborted</h3>
+                  <p style="margin: 0; font-size: 13px; color: #475569; line-height: 1.6">
+                    <code>for await</code> 循环接收 Gemini 分片，每收一块先提取纯文本，再检查客户端是否断连，没断就通过 SSE 立即推出去。
+                  </p>
+                </div>
+                <div class="guard-box">
+                  <strong>护栏 3 · 思考块兼容防乱码</strong>
+                  同时兼容 <code>string</code> 和内容块数组，只提取 <code>type === 'text'</code> 片段，彻底杜绝输出
+                  <code>[object Object]</code>。
+                </div>
+              </div>
+
+              <div class="engine-card" data-id="be-optimize">
+                <div>
+                  <span class="pill pill-indigo">Step 3 · Phase 2 结构化提取</span>
+                  <h3 style="margin: 8px 0 4px; font-size: 15px">withStructuredOutput(OptimizeResultSchema)</h3>
+                  <p style="margin: 0; font-size: 13px; color: #475569; line-height: 1.6">
+                    非流式调用模型，强制按 Zod 图纸输出逐段 Diff 清单和 ATS 关键词，最后再做一次 <code>Schema.parse()</code> 兜底。
+                  </p>
+                </div>
+                <div class="guard-box">
+                  <strong>护栏 4 &amp; 5 · 文卡一致 + 防幻觉</strong>
+                  把 Phase 1 正文喂进 Phase 2 防止“思路与卡片打架”；严格禁用 <code>.nullable()</code>，并要求缺失数据标为 <code>[待补充: ...]</code> 绝不造假。
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- 右侧详情面板 -->
+      <aside class="inspector" id="inspector">
+        <span class="inspector-badge" id="ins-badge">点击左侧任意卡片</span>
+        <h2 id="ins-title">查看模块代码与原理</h2>
+        <div class="info-block">
+          <h3>这一步解决什么问题？</h3>
+          <p id="ins-why">
+            左侧 3 张图对应“静态架构 → 动态数据流 → 内部护栏”。点击任意卡片，这里会告诉你它对应的真实代码文件、核心函数以及前端类比。
+          </p>
+        </div>
+        <div class="info-block">
+          <h3>对应代码位置</h3>
+          <div id="ins-files"><span class="code-path">packages/</span></div>
+        </div>
+        <div class="info-block">
+          <h3>关键函数 / 知识点</h3>
+          <ul id="ins-points">
+            <li>顶部可切换 3 种视角图</li>
+            <li>右上角「＋ 放大 / － 缩小」可自由缩放</li>
+            <li>纯离线单文件，双击即可在浏览器随时复盘</li>
+          </ul>
+        </div>
+        <p class="hint">
+          提示：也可以按 Ctrl + 鼠标滚轮直接缩放整个浏览器页面，文字矢量渲染永不模糊。
+        </p>
+      </aside>
+    </div>
+
+    <script>
+      const DETAILS = {
+        'shared-api': {
+          badge: '共享层 · 通用契约',
+          title: 'api.schema.ts（通用协议）',
+          why: '统一规定系统支持哪些 Gemini 模型、文件上传返回什么结构，以及后端通过 SSE 推送的 6 种事件名和数据格式，避免前后端各写一套字符串拼错。',
+          files: ['packages/shared/src/schemas/api.schema.ts'],
+          points: [
+            'MODEL_OPTIONS / GeminiModelSchema：统一管理主备模型选项',
+            'SSEEventType：retrieved / thinking / token / structured / done / error',
+            'UploadResumeResponse：前后端共用上传返回类型',
+          ],
+        },
+        'shared-review': {
+          badge: '共享层 · 点评契约',
+          title: 'review.schema.ts（点评图纸）',
+          why: '一份 Zod 定义干三份活：后端校验 POST 参数、传给 Gemini 强制输出四维评分卡和 missingKeywords、通过 z.infer 自动生成前端 TS 类型。',
+          files: ['packages/shared/src/schemas/review.schema.ts'],
+          points: [
+            'Gemini 规范：可选字段只用 .optional()，严禁叠加 .nullable()',
+            '数组字段（missingKeywords 等）设为必填，无数据时返回 [] 省去前端判空',
+            '每个字段的 .describe() 会直接发给大模型当填表说明',
+          ],
+        },
+        'shared-optimize': {
+          badge: '共享层 · 优化契约',
+          title: 'optimize.schema.ts（优化图纸）',
+          why: '定义简历优化请求体与逐段「原文 vs 改写」Diff 清单结构，并直接把防幻觉规则（缺失模块标 [当前简历缺失此项]、缺失指标标 [待补充: ...]）写进契约。',
+          files: ['packages/shared/src/schemas/optimize.schema.ts'],
+          points: [
+            'OptimizeItemSchema：section / original / suggested / reason / priority',
+            'OptimizeResultSchema：items + atsKeywords + overallAdvice',
+            '前端 OptimizeResultView 与后端 optimize.agent 100% 共享同一份类型',
+          ],
+        },
+        'fe-layout': {
+          badge: '前端底座 · 路由与壳子',
+          title: 'App.tsx & AppLayout.tsx',
+          why: '把顶栏导航和 /api/health 探活抽到全站顶层：切页不会重复发健康检查请求，还能把后端 .env 的默认模型同步到全局 Store。',
+          files: [
+            'packages/frontend/src/App.tsx',
+            'packages/frontend/src/components/AppLayout.tsx',
+          ],
+          points: [
+            'react-router-dom：支持 /review、/optimize，预留 /generate、/knowledge',
+            'syncDefaultModelOnce：只在首次打开时同步默认模型，不覆盖用户手动选择',
+          ],
+        },
+        'fe-store': {
+          badge: '前端底座 · 跨页共享',
+          title: 'useWorkspaceStore（Zustand）',
+          why: '类比把几个 useState 提到组件外面全局共享，且不需要套 Provider。点评页上传的 PDF 或粘贴的 JD，切到优化页自动带过去，无需重传。',
+          files: ['packages/frontend/src/store/useWorkspaceStore.ts'],
+          points: [
+            'create<WorkspaceState>((set) => ...)：约 45 行搞定全站状态',
+            '选择器订阅 useWorkspaceStore((s) => s.model) 避免无关组件重渲染',
+          ],
+        },
+        'fe-sse': {
+          badge: '前端底座 · 流式引擎',
+          title: 'useSSE<TStructured> Hook',
+          why: '浏览器原生 EventSource 只支持 GET，传不了几千字简历；因此用 fetch + ReadableStream 自己消费 POST SSE 流。',
+          files: ['packages/frontend/src/hooks/useSSE.ts'],
+          points: [
+            '泛型 <TStructured>：点评页传 ReviewResult，优化页传 OptimizeResult',
+            'buffer 缓冲：保留每次分片最后半行，防止 JSON 截断崩溃',
+            'useEffect 卸载清理：用户中途切页自动 abort()，立即帮后端省 Token',
+          ],
+        },
+        'fe-ui': {
+          badge: '前端底座 · 公共组件',
+          title: 'FileUpload / RagReferences / StreamOutput',
+          why: '这三个积木在点评页和优化页 100% 复用，只需给 StreamOutput 传不同的 title 即可。',
+          files: [
+            'packages/frontend/src/components/FileUpload.tsx',
+            'packages/frontend/src/components/RagReferences.tsx',
+            'packages/frontend/src/components/StreamOutput.tsx',
+          ],
+          points: [
+            'FileUpload：拖拽上传、展示文件大小与字数',
+            'RagReferences：展示命中的 Chroma 标杆与余弦相似度百分比',
+            'StreamOutput：react-markdown 打字机流式展示 Phase 1 报告',
+          ],
+        },
+        'fe-review': {
+          badge: '前端业务 · 简历点评',
+          title: 'ReviewPage & ScoreCard',
+          why: '负责点评流程展示：左侧复用全局简历/JD，右侧展示流式点评、四维度进度条、missingKeywords 胶囊，并提供「带此简历去逐段优化」快捷入口。',
+          files: [
+            'packages/frontend/src/pages/ReviewPage.tsx',
+            'packages/frontend/src/components/ScoreCard.tsx',
+          ],
+          points: [
+            '前端清洗：Set 去重 + trim() 过滤空白关键词',
+            'useNavigate() 跳转 /optimize，无缝衔接优化页',
+          ],
+        },
+        'fe-optimize': {
+          badge: '前端业务 · 简历优化',
+          title: 'OptimizePage & OptimizeResultView',
+          why: '展示逐段「原文（红）vs 改写（绿）+ 理由」双栏对比卡片，支持按高/中/低优先级筛选、一键复制改写稿与 ATS 关键词。',
+          files: [
+            'packages/frontend/src/pages/OptimizePage.tsx',
+            'packages/frontend/src/components/OptimizeResultView.tsx',
+          ],
+          points: [
+            'renderSuggestedText：正则识别 [待补充: ...] 并高亮成黄色提醒块',
+            '缺失模块检测：[当前简历缺失此项] 自动显示“建议新增模块”徽章',
+          ],
+        },
+        'be-upload': {
+          badge: '后端底座 · 文件解析',
+          title: 'upload.routes & pdf-worker.cjs',
+          why: 'multer 限制 10MB 并修复中文名乱码；PDF 解析专门放到纯净原生 Node 子进程运行（清理 NODE_OPTIONS），彻底避开 tsx 与 pdf-parse 的冲突。',
+          files: [
+            'packages/backend/src/routes/upload.routes.ts',
+            'packages/backend/src/parsers/pdf.parser.ts',
+            'packages/backend/src/parsers/pdf-worker.cjs',
+          ],
+          points: [
+            '前端类比：像把重任务丢进 Web Worker，且加了 15 秒超时防止畸形 PDF 卡死主进程',
+            '解析结果存入内存缓存并返回 fileId，供点评和优化接口复用',
+          ],
+        },
+        'be-review': {
+          badge: '后端业务 · 点评链路',
+          title: 'review.routes → review.agent → review.prompt',
+          why: '路由层只管“校验入参 + 读文本 + 建 SSE + 调 Agent”，业务逻辑全在 review.agent.ts 中按三步线性编排。',
+          files: [
+            'packages/backend/src/routes/review.routes.ts',
+            'packages/backend/src/agents/review.agent.ts',
+            'packages/backend/src/prompts/review.prompt.ts',
+          ],
+          points: [
+            'Agent 不碰 Express req/res，全部靠 callbacks 解耦，方便未来单测',
+          ],
+        },
+        'be-optimize': {
+          badge: '后端业务 · 优化链路',
+          title: 'optimize.routes → optimize.agent → optimize.prompt',
+          why: '与点评 Agent 结构同构，但 Prompt 重点强化了“防幻觉铁律”：严禁虚构经历与虚假业绩数字，严禁捏造原文。',
+          files: [
+            'packages/backend/src/routes/optimize.routes.ts',
+            'packages/backend/src/agents/optimize.agent.ts',
+            'packages/backend/src/prompts/optimize.prompt.ts',
+          ],
+          points: [
+            'buildOptimizePhase2Prompt 把 Phase 1 全文传给 Phase 2 保证思路与卡片一致',
+            'OptimizeResultSchema.parse() 做最终运行时强校验',
+          ],
+        },
+        'be-sse': {
+          badge: '后端底座 · 流式推流',
+          title: 'sse.middleware.ts（SSE 中间件）',
+          why: '统一设置 text/event-stream、X-Accel-Buffering: no 并 flushHeaders()，按标准 event/data 格式推送。',
+          files: ['packages/backend/src/middleware/sse.middleware.ts'],
+          points: [
+            '关键避坑：POST SSE 必须监听 res.on("close") + !res.writableEnded，不能监听 req.on("close")',
+            '暴露 sse.signal 给 Agent，客户端停止后第一时间中止大模型请求',
+          ],
+        },
+        'be-rag': {
+          badge: '后端底座 · RAG 检索',
+          title: 'rag/vectorstore.ts（Chroma 客户端）',
+          why: '绕过 LangChain 包装器，直接使用原生 chromadb JS 客户端；自己用 gemini-embedding-001 算向量后再查余弦距离。',
+          files: ['packages/backend/src/rag/vectorstore.ts'],
+          points: [
+            '相似度 = 1 - cosine_distance，开发日志可清晰排查检索质量',
+            '带超时保护，Chroma 未启动时返回空数组 + warning 优雅降级',
+          ],
+        },
+        'be-llm': {
+          badge: '后端底座 · 模型工厂',
+          title: 'config/llm.config.ts',
+          why: '类比前端封装 axios.create() + 失败重试拦截器：集中收口 API Key、maxRetries: 1、超时和主备模型切换，业务层无需操心网络抖动。',
+          files: ['packages/backend/src/config/llm.config.ts'],
+          points: [
+            'runWithFallback<T>：主 gemini-3.8-flash 遇 503/429 自动切 gemini-3.5-flash-lite',
+            'extractChunkText：兼容 string 和思考模型内容块数组，防止 [object Object]',
+          ],
+        },
+        'ext-chroma': {
+          badge: '外部服务 · 向量库',
+          title: '本地 Chroma（resume-kb-gemini）',
+          why: '存储 484 份参考简历切分后的 2,395 段文本及其 Gemini Embedding 向量，用来给点评和优化提供真实同岗位标杆。',
+          files: ['chroma/chroma.sqlite3'],
+          points: [
+            '启动命令：chroma run --path ./chroma（默认端口 8000）',
+            '入库和查询必须使用同一个 Embedding 模型（gemini-embedding-001）',
+          ],
+        },
+        'ext-gemini': {
+          badge: '外部服务 · 大模型',
+          title: 'Google Gemini API',
+          why: '同时承担文本向量化（gemini-embedding-001）、Phase 1 流式生成与 Phase 2 结构化输出（gemini-3.8-flash / 3.5-flash-lite）。',
+          files: ['.env.example', 'packages/backend/src/config/env.ts'],
+          points: [
+            '主备模型均可通过 .env 灵活切换，无需改代码',
+            '已禁用下线的 gemini-2.5-flash',
+          ],
+        },
+      };
+
+      const stage = document.getElementById('stage');
+      const zoomVal = document.getElementById('zoom-val');
+      let scale = 1;
+
+      function applyZoom() {
+        stage.style.transform = `scale(${scale})`;
+        zoomVal.textContent = `${Math.round(scale * 100)}%`;
+      }
+
+      document.getElementById('zoom-in').onclick = () => {
+        scale = Math.min(1.6, +(scale + 0.1).toFixed(2));
+        applyZoom();
+      };
+      document.getElementById('zoom-out').onclick = () => {
+        scale = Math.max(0.6, +(scale - 0.1).toFixed(2));
+        applyZoom();
+      };
+      document.getElementById('zoom-reset').onclick = () => {
+        scale = 1;
+        applyZoom();
+      };
+
+      // Tab 切换
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+          document.querySelectorAll('.panel').forEach((p) => p.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById(`panel-${btn.dataset.tab}`).classList.add('active');
+        });
+      });
+
+      // 点击卡片更新右侧详情
+      function selectItem(el) {
+        const data = DETAILS[el.dataset.id];
+        if (!data) return;
+        document.querySelectorAll('[data-id]').forEach((n) => n.classList.remove('selected'));
+        el.classList.add('selected');
+
+        document.getElementById('ins-badge').textContent = data.badge;
+        document.getElementById('ins-title').textContent = data.title;
+        document.getElementById('ins-why').textContent = data.why;
+        document.getElementById('ins-files').innerHTML = data.files
+          .map((f) => `<div><span class="code-path">${f}</span></div>`)
+          .join('');
+        document.getElementById('ins-points').innerHTML = data.points
+          .map((p) => `<li>${p}</li>`)
+          .join('');
+      }
+
+      document.querySelectorAll('[data-id]').forEach((el) => {
+        el.addEventListener('click', () => selectItem(el));
+      });
+    </script>
+  </body>
+</html>

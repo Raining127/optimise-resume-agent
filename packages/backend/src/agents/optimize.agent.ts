@@ -8,10 +8,10 @@ import {
 } from '@resume-agent/shared';
 import { env } from '../config/env.js';
 import {
+  consumePhase1Stream,
   createGeminiChat,
   createTimeoutSignal,
-  extractChunkText,
-  isThinkingChunk,
+  formatLLMErrorMessage,
   runWithFallback,
 } from '../config/llm.config.js';
 import {
@@ -44,7 +44,8 @@ export interface StreamOptimizeOptions {
   callbacks: StreamOptimizeCallbacks;
 }
 
-const PHASE_TIMEOUT_MS = 90_000;
+const PHASE1_TIMEOUT_MS = 90_000;
+const PHASE2_TIMEOUT_MS = 60_000;
 
 /**
  * 简历优化 Agent（两阶段流式策略：RAG 检索 → Phase 1 流式精修思路 → Phase 2 逐段 Diff 改写清单）
@@ -89,33 +90,24 @@ export async function streamOptimizeAgent(options: StreamOptimizeOptions): Promi
             new SystemMessage(OPTIMIZE_PHASE1_SYSTEM_PROMPT),
             new HumanMessage(basePrompt),
           ],
-          { signal: createTimeoutSignal(PHASE_TIMEOUT_MS, callbacks.signal) },
+          { signal: createTimeoutSignal(PHASE1_TIMEOUT_MS, callbacks.signal) },
         );
 
-        let fullText = '';
-        let notifiedThinking = false;
-
-        for await (const chunk of stream) {
-          if (callbacks.signal?.aborted) break;
-
-          if (!notifiedThinking && isThinkingChunk(chunk.content)) {
-            callbacks.onThinking?.(`模型 [${activeModel}] 正在拆解简历并构思逐段改写方案...`);
-            notifiedThinking = true;
-          }
-
-          const token = extractChunkText(chunk.content);
-          if (token) {
-            fullText += token;
-            callbacks.onToken(token);
-          }
-        }
-        return fullText;
+        return consumePhase1Stream({
+          stream,
+          activeModel,
+          thinkingMessage: `模型 [${activeModel}] 正在拆解简历并构思逐段改写方案...`,
+          signal: callbacks.signal,
+          onThinking: callbacks.onThinking,
+          onToken: callbacks.onToken,
+        });
       },
       (fromModel, toModel) => {
         callbacks.onThinking?.(
-          `主模型 [${fromModel}] 暂时繁忙，已自动切换至备选模型 [${toModel}]...`,
+          `主模型 [${fromModel}] 暂时繁忙或超时，已自动切换至备选模型 [${toModel}]...`,
         );
       },
+      callbacks.signal,
     );
 
     if (callbacks.signal?.aborted) return;
@@ -135,15 +127,16 @@ export async function streamOptimizeAgent(options: StreamOptimizeOptions): Promi
             new SystemMessage(OPTIMIZE_PHASE2_SYSTEM_PROMPT),
             new HumanMessage(phase2Prompt),
           ],
-          { signal: createTimeoutSignal(PHASE_TIMEOUT_MS, callbacks.signal) },
+          { signal: createTimeoutSignal(PHASE2_TIMEOUT_MS, callbacks.signal) },
         );
         return OptimizeResultSchema.parse(rawResult);
       },
       (fromModel, toModel) => {
         callbacks.onThinking?.(
-          `整理对比清单时 [${fromModel}] 繁忙，已自动切换至 [${toModel}]...`,
+          `整理对比清单时 [${fromModel}] 繁忙或超时，已自动切换至 [${toModel}] 重试...`,
         );
       },
+      callbacks.signal,
     );
 
     if (callbacks.signal?.aborted) return;
@@ -154,8 +147,7 @@ export async function streamOptimizeAgent(options: StreamOptimizeOptions): Promi
     if (callbacks.signal?.aborted) {
       return;
     }
-    const rawMsg = err instanceof Error ? err.message : String(err);
     console.error('[OptimizeAgent] 执行失败:', err);
-    callbacks.onError(`简历优化失败：${rawMsg}`);
+    callbacks.onError(`简历优化失败：${formatLLMErrorMessage(err)}`);
   }
 }

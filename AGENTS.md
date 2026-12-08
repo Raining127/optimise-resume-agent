@@ -5,6 +5,7 @@
 - 项目中**正常且规范地使用 TypeScript**（不要刻意回避 TS 特性）；遇到较复杂的类型写法（如泛型、工具类型、`z.infer` 等）时，主动用 JavaScript 对比和通俗语言顺手讲解，帮助边做边学。
 - 写笔记、架构文档和讲解原理时，**优先使用大白话和前端类比**（例如把模型工厂类比为 `axios.create()`，把自动降级类比为请求拦截器重试），**不要直接堆砌未经解释的自定义函数名**。
 - 涉及新概念或新模块时，先讲清楚“这一步解决什么问题、为什么这样选”，再展示精简代码。
+- **三步陪练协作节奏**：开启新功能或需求变更时，优先采用「① 先给极简地图/方法（如全栈 5 抽屉：shared 数据图纸 / backend prompts / backend agents&routes / frontend store / frontend pages&components&utils）→ ② 先由开发者自己看代码判断要动哪些模块、可能踩哪些坑 → ③ 助手点评补漏后再落地实现与 Review」，避免直接跳过思考替用户改完所有代码。
 
 ## 2. 大模型与向量库选型（覆盖 `doc/` 中的旧 OpenAI 配置）
 - 本项目使用 **Google Gemini API**（`@langchain/google-genai`），不使用原文档中的 OpenAI / linkapi 配置。
@@ -19,6 +20,7 @@
 ## 4. LLM 调用稳定性与流式解析
 - 创建对话模型实例时显式设置 `maxRetries: 1`，所有外部模型调用都必须配置超时（如 `AbortSignal.timeout`），防止 `503`/`429` 后台静默重试导致假死。
 - 流式消费 `chunk.content` 时必须同时兼容 `string` 和内容块数组（提取 `type === 'text'` 的片段），兼容思考模型与工具调用块，避免输出 `[object Object]`。
+- 必须通过客户端断开信号（`userSignal.aborted`）与 `TimeoutError` 精准区分「用户主动取消（绝不重试）」与「上游模型超时（走降级重试）」；Phase 1 流式消费统一走公共容错封装（起步断流自动切换备选模型，已输出足够正文后断流则保留内容并无缝进入非流式 Phase 2），避免把 Google 流式中途 503 伪装的 `Failed to parse stream` 直接变成整页报错。
 
 ## 5. Chroma 向量数据库规范
 - 直接使用原生 `chromadb` v3 JS 客户端，不通过 LangChain Chroma 包装器。

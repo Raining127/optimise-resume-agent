@@ -26,10 +26,10 @@ interface HealthStatus {
 const ACTIVE_NAV_LINKS = [
   { to: '/review', label: '简历点评', icon: FileCheck2 },
   { to: '/optimize', label: '简历优化', icon: Wand2 },
+  { to: '/generate', label: '简历生成', icon: FilePlus2 },
 ] as const;
 
 const UPCOMING_NAV_ITEMS = [
-  { label: '简历生成', icon: FilePlus2 },
   { label: '知识库', icon: FolderOpen },
 ] as const;
 
@@ -63,8 +63,8 @@ export function AppLayout() {
   }, [syncDefaultModelOnce]);
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/90 backdrop-blur">
+    <div className="min-h-screen bg-slate-50 print:min-h-0 print:bg-white">
+      <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/90 backdrop-blur print:hidden">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           {/* 左侧品牌 */}
           <div className="flex items-center gap-2.5">
@@ -146,7 +146,7 @@ export function AppLayout() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 print:max-w-none print:p-0">
         <Outlet />
       </main>
     </div>

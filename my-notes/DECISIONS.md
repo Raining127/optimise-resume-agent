@@ -92,3 +92,22 @@
   1. **Schema 契约层**（`optimize.schema.ts`）：在 `.describe()` 明确缺失模块统一填 `"[当前简历缺失此项]"`、缺失量化数据用 `"[待补充: 例如 XX%]"`，并新增必填枚举 `changeType` 标注改写意图；
   2. **Prompt 层**（`optimize.prompt.ts`）：严禁捏造原文与虚假数字，明确参考简历只能借鉴结构不能照搬经历；
   3. **前端 UI 层**（`OptimizeResultView.tsx`）：正则识别 `[待补充:...]` 渲染成醒目的黄色提醒块，并对新增字段做防御式渲染（`changeTypeStyle && (...)`）防旧数据白屏。
+
+---
+
+## ADR-12：简历生成为什么采用「预览/微调双态 + 原生 `@media print` 导出」，而非 `contentEditable` + `html2canvas`？
+- **背景**：生成出的 A4 简历往往包含 `[待补充: ...]` 占位符，需要允许用户微调数字后再导出可投递的 PDF / Markdown。
+- **决策**：
+  1. **微调交互**：使用「A4 预览态 ↔ 受控表单快捷微调态」切换（标准 `<input>/<textarea>` + `SkillCommaInput` 防逗号被吞），不做原地 `contentEditable`；
+  2. **PDF 导出**：使用浏览器原生 `@media print` + `@page { size: A4 }` + `break-inside: avoid`（打印前若检测到未填占位符则弹窗提醒），不引入 `html2canvas + jsPDF`。
+- **理由**：
+  - React 受控渲染与 `contentEditable` 混用极易产生光标跳动和 DOM 脏节点；
+  - `html2canvas` 生成的是位图截图，字体易模糊且无法被企业 ATS 简历解析系统读取文字；原生打印导出的是高清矢量可选中文字 PDF，零额外打包体积。
+
+---
+
+## ADR-13：两阶段流式推理如何用「断流分级恢复 + 区分取消与超时」应对上游波动？
+- **背景**：生产/高峰期调用 Gemini API 时，除了直接返回 `503/429`，还会出现流式吐字到一半被上游截断（`Failed to parse stream`）以及单次结构化推理超时挂起。
+- **决策**：在公共层 `llm.config.ts` 收口两项容错机制，点评/优化/生成三个 Agent 共享：
+  1. **流式中途断流分级恢复（`consumePhase1Stream`）**：刚起步断流（`< 200` 字）抛给 `runWithFallback` 切备选模型重跑；已吐出大半正文（`≥ 200` 字）则保留已有内容并追加提示，直接接力进入非流式 Phase 2 保住结构化产出；
+  2. **严格区分用户主动取消与模型超时**：通过 `userSignal?.aborted` 与 `isTimeoutError()` 分流——用户取消绝不重试，服务端 `TimeoutError` 走降级重试，并统一由 `formatLLMErrorMessage()` 转成清晰中文诊断提示。

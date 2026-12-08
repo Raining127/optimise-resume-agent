@@ -96,3 +96,30 @@
 ## 12. 公开仓库保护：本地测试简历散落在 `data/` 根目录未命中 `data/uploads/` 忽略规则
 - **现象**：`.gitignore` 原本只忽略了 `data/uploads/`，本地放入 `data/test-resume.pdf` 测试文件后在 `git status` 中暴露，若直接推送公开仓库会泄露隐私。
 - **解法**：将 `.gitignore` 收紧为忽略整个 `data/` 目录，提交前习惯检查 `git status -s` 确认无个人 PDF 或 `.env` 混入。
+
+---
+
+## 13. 新接口报 `HTTP 404` 或后端改代码不生效（旧进程占端口 / 未开 watch）
+- **现象**：前端右上角显示「后端在线」（`/api/health` 正常），但新加的 `/api/generate/stream` 返回 `404`；后续修改后端容错代码后日志和行为也一直没变化。
+- **根因**：3001 端口被早先残留的旧后端进程占用；重启时又运行了不带 `watch` 的 `start`（`tsx src/index.ts`），导致改代码不热重载。
+- **解法**：按端口查 PID、启动时间与父进程命令（`Get-NetTCPConnection -LocalPort 3001` + `Win32_Process`）清理旧进程，开发时统一在根目录运行 `pnpm dev`（`tsx watch` + Vite）。
+
+---
+
+## 14. Gemini 流式中途报 `[GoogleGenerativeAI Error]: Failed to parse stream`
+- **现象**：Phase 1 流式输出到 ~280 字时频繁中断，抛出看似是解析错误的 `Failed to parse stream`。
+- **根因**：绕过 SDK 原生 `fetch` 抓包 + 查 `@google/generative-ai@0.24.1` 源码发现——Google 高峰期流式中途 503 熔断时，会在 SSE 末尾塞一段**无 `data:` 前缀的裸 503 JSON**；SDK 的正则只认 `data:` 行，把真正的 `503 high demand` 误报成了 `Failed to parse stream`。
+- **解法**：在 `llm.config.ts` 抽离 `consumePhase1Stream()` 分级恢复（`< 200` 字切备选模型重跑，`≥ 200` 字保留正文直通非流式 Phase 2 保住结构化产出），并把该错误加入 `index.ts` 的 `unhandledRejection` 白名单防后台游离流拖垮进程。
+
+---
+
+## 15. `AbortSignal.timeout()` 超时被字符串误判成“用户主动取消”
+- **现象**：Phase 2 模型排队超时报 `The operation was aborted due to timeout`，没有触发 `runWithFallback` 切备选模型重试。
+- **根因**：取消判定函数里写了 `msg.includes('The operation was aborted')`，把 `TimeoutError` 和用户主动取消 `AbortError` 混为一谈。
+- **解法**：专门写 `isTimeoutError(err)` 识别 `TimeoutError` / `due to timeout`，并把客户端断开信号 `userSignal` 传入降级层——用户取消（`userSignal.aborted`）绝不重试，服务端超时则自动切备选模型重试并格式化为友好中文提示。
+
+---
+
+## 16. 逗号分隔标签输入框实时 `split/join` 导致敲逗号和空格被吞
+- **现象**：受控 `<input value={arr.join(', ')} onChange={e => setArr(parseTagList(e.target.value))} />` 中，刚敲完逗号和空格就被立刻过滤并回写，无法流畅输入下一个词条。
+- **解法**：封装独立组件 `SkillCommaInput`，聚焦期间由组件本地 `rawText` 保留用户原始键入内容（只向父级同步解析后的数组），失焦时再规范化回显为 `values.join(', ')`。

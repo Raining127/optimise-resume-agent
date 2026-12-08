@@ -29,7 +29,7 @@ export interface SSESender {
  * 不要监听 req.on('close') 来判断断开！因为 POST 请求的 body 读取完毕后 req 就会触发 close。
  * 正确做法是监听 res.on('close') 并检查 !res.writableEnded，才能准确捕获“浏览器提前关闭/取消请求”。
  */
-export function setupSSE(_req: Request, res: Response): SSESender {
+export function setupSSE(req: Request, res: Response): SSESender {
   res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
   res.setHeader('Cache-Control', 'no-cache, no-transform');
   res.setHeader('Connection', 'keep-alive');
@@ -43,7 +43,9 @@ export function setupSSE(_req: Request, res: Response): SSESender {
   res.on('close', () => {
     closed = true;
     if (!res.writableEnded) {
-      abortController.abort(new Error('客户端已断开 SSE 连接'));
+      console.log(`[SSE] 客户端断开连接 (${req.originalUrl})，已触发 AbortSignal 中止模型推理`);
+      // 不传自定义 Error，保留标准 AbortError，便于底层 fetch / Gemini SDK 识别为正常中止
+      abortController.abort();
     }
   });
 

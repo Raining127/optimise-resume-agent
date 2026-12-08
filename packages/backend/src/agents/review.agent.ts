@@ -8,10 +8,10 @@ import {
 } from '@resume-agent/shared';
 import { env } from '../config/env.js';
 import {
+  consumePhase1Stream,
   createGeminiChat,
   createTimeoutSignal,
-  extractChunkText,
-  isThinkingChunk,
+  formatLLMErrorMessage,
   runWithFallback,
 } from '../config/llm.config.js';
 import {
@@ -44,7 +44,8 @@ export interface StreamReviewOptions {
   callbacks: StreamReviewCallbacks;
 }
 
-const PHASE_TIMEOUT_MS = 90_000;
+const PHASE1_TIMEOUT_MS = 90_000;
+const PHASE2_TIMEOUT_MS = 60_000;
 
 /**
  * 简历点评 Agent（两阶段流式策略：RAG 检索 → Phase 1 流式自然语言点评 → Phase 2 结构化评分卡）
@@ -89,33 +90,24 @@ export async function streamReviewAgent(options: StreamReviewOptions): Promise<v
             new SystemMessage(PHASE1_SYSTEM_PROMPT),
             new HumanMessage(basePrompt),
           ],
-          { signal: createTimeoutSignal(PHASE_TIMEOUT_MS, callbacks.signal) },
+          { signal: createTimeoutSignal(PHASE1_TIMEOUT_MS, callbacks.signal) },
         );
 
-        let fullText = '';
-        let notifiedThinking = false;
-
-        for await (const chunk of stream) {
-          if (callbacks.signal?.aborted) break;
-
-          if (!notifiedThinking && isThinkingChunk(chunk.content)) {
-            callbacks.onThinking?.(`模型 [${activeModel}] 正在深度分析简历...`);
-            notifiedThinking = true;
-          }
-
-          const token = extractChunkText(chunk.content);
-          if (token) {
-            fullText += token;
-            callbacks.onToken(token);
-          }
-        }
-        return fullText;
+        return consumePhase1Stream({
+          stream,
+          activeModel,
+          thinkingMessage: `模型 [${activeModel}] 正在深度分析简历...`,
+          signal: callbacks.signal,
+          onThinking: callbacks.onThinking,
+          onToken: callbacks.onToken,
+        });
       },
       (fromModel, toModel) => {
         callbacks.onThinking?.(
-          `主模型 [${fromModel}] 暂时繁忙，已自动切换至备选模型 [${toModel}]...`,
+          `主模型 [${fromModel}] 暂时繁忙或超时，已自动切换至备选模型 [${toModel}]...`,
         );
       },
+      callbacks.signal,
     );
 
     if (callbacks.signal?.aborted) return;
@@ -135,16 +127,17 @@ export async function streamReviewAgent(options: StreamReviewOptions): Promise<v
             new SystemMessage(PHASE2_SYSTEM_PROMPT),
             new HumanMessage(phase2Prompt),
           ],
-          { signal: createTimeoutSignal(PHASE_TIMEOUT_MS, callbacks.signal) },
+          { signal: createTimeoutSignal(PHASE2_TIMEOUT_MS, callbacks.signal) },
         );
         // 二次运行时校验，既确保 LLM 返回严格符合 Schema，又让 TypeScript 精确推导为 ReviewResult
         return ReviewResultSchema.parse(rawResult);
       },
       (fromModel, toModel) => {
         callbacks.onThinking?.(
-          `生成评分卡时 [${fromModel}] 繁忙，已自动切换至 [${toModel}]...`,
+          `生成评分卡时 [${fromModel}] 繁忙或超时，已自动切换至 [${toModel}] 重试...`,
         );
       },
+      callbacks.signal,
     );
 
     if (callbacks.signal?.aborted) return;
@@ -155,8 +148,7 @@ export async function streamReviewAgent(options: StreamReviewOptions): Promise<v
     if (callbacks.signal?.aborted) {
       return;
     }
-    const rawMsg = err instanceof Error ? err.message : String(err);
     console.error('[ReviewAgent] 执行失败:', err);
-    callbacks.onError(`简历点评失败：${rawMsg}`);
+    callbacks.onError(`简历点评失败：${formatLLMErrorMessage(err)}`);
   }
 }

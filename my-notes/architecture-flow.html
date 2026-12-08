@@ -140,8 +140,8 @@
       .stage {
         transform-origin: top left;
         transition: transform 0.12s ease-out;
-        min-width: 780px;
-        max-width: 1080px;
+        min-width: 840px;
+        max-width: 1160px;
         margin: 0 auto;
       }
 
@@ -203,6 +203,12 @@
       .pill-sky {
         background: var(--sky-soft);
         color: var(--sky);
+      }
+
+      .grid-4 {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
       }
 
       .grid-3 {
@@ -267,6 +273,49 @@
       .tag-ext {
         background: #fef3c7;
         color: #b45309;
+      }
+
+      .tag-stage3b {
+        background: #ffe4e6;
+        color: #be123c;
+        margin-left: 4px;
+      }
+
+      .sub-tabs {
+        display: inline-flex;
+        gap: 6px;
+        background: #fff;
+        border: 1px solid var(--border);
+        padding: 4px;
+        border-radius: 10px;
+        margin-bottom: 14px;
+      }
+
+      .sub-tab-btn {
+        border: none;
+        background: transparent;
+        padding: 6px 12px;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #475569;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+
+      .sub-tab-btn.active {
+        background: var(--indigo-soft);
+        color: var(--indigo);
+      }
+
+      .flow-view {
+        display: none;
+      }
+
+      .flow-view.active {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
       }
 
       .node-title {
@@ -495,14 +544,14 @@
   <body>
     <header>
       <div class="brand">
-        <h1>Resume Agent · 架构与数据流图谱</h1>
-        <p>点击任意卡片查看对应文件路径、核心函数与大白话说明（离线可用）</p>
+        <h1>Resume Agent · 架构与数据流图谱（含阶段 3-B）</h1>
+        <p>覆盖「点评 ↔ 优化 ↔ 生成」完整闭环；点击任意卡片查看路径、函数与大白话说明（离线可用）</p>
       </div>
 
       <div class="tabs">
         <button class="tab-btn active" data-tab="map">图 1 · 模块分层地图</button>
         <button class="tab-btn" data-tab="flow">图 2 · 端到端数据流</button>
-        <button class="tab-btn" data-tab="engine">图 3 · Agent 5 道护栏</button>
+        <button class="tab-btn" data-tab="engine">图 3 · Agent 6 道护栏</button>
       </div>
 
       <div class="zoom-bar">
@@ -528,7 +577,7 @@
                   >改一份 Schema，前后端类型 + 入参校验 + Gemini 输出三处同步生效</span
                 >
               </div>
-              <div class="grid-3">
+              <div class="grid-4">
                 <div class="node" data-id="shared-api">
                   <span class="node-tag tag-shared">公共契约</span>
                   <p class="node-title">api.schema.ts</p>
@@ -542,12 +591,18 @@
                 <div class="node" data-id="shared-optimize">
                   <span class="node-tag tag-shared">优化契约</span>
                   <p class="node-title">optimize.schema.ts</p>
-                  <p class="node-desc">优化请求校验 + 逐段 Diff 改写与 ATS 关键词图纸</p>
+                  <p class="node-desc">优化请求校验 + 逐段 Diff、changeType 与 ATS 关键词</p>
+                </div>
+                <div class="node" data-id="shared-generate">
+                  <span class="node-tag tag-shared">生成契约</span>
+                  <span class="node-tag tag-stage3b">3-B</span>
+                  <p class="node-title">generate &amp; resume.schema.ts</p>
+                  <p class="node-desc">应届生兼容校验、双语参数 + 纯净成品结构与证书荣誉</p>
                 </div>
               </div>
             </div>
 
-            <div class="arrow-down">⬇ z.infer 自动推导 TypeScript 类型给前端 & 后端 ⬇</div>
+            <div class="arrow-down">⬇ z.infer 自动推导 TypeScript 类型给前端 &amp; 后端 ⬇</div>
 
             <div class="layer">
               <div class="layer-head">
@@ -556,14 +611,14 @@
                   <span class="pill pill-sky">packages/frontend (:5173)</span>
                 </div>
                 <span style="font-size: 12px; color: #64748b"
-                  >绿色为业务页面，蓝色为全站共享的公共底座</span
+                  >绿色为三大业务页面，蓝色为全站共享的公共底座</span
                 >
               </div>
-              <div class="grid-3" style="margin-bottom: 10px">
+              <div class="grid-4" style="margin-bottom: 10px">
                 <div class="node" data-id="fe-layout">
                   <span class="node-tag tag-base">公共底座</span>
-                  <p class="node-title">App.tsx & AppLayout</p>
-                  <p class="node-desc">多页路由导航 + 顶层统一 /api/health 探活</p>
+                  <p class="node-title">App.tsx &amp; AppLayout</p>
+                  <p class="node-desc">三页路由导航（点评/优化/生成）+ 顶层健康探活</p>
                 </div>
                 <div class="node" data-id="fe-review">
                   <span class="node-tag tag-feat">业务页面</span>
@@ -573,24 +628,37 @@
                 <div class="node" data-id="fe-optimize">
                   <span class="node-tag tag-feat">业务页面</span>
                   <p class="node-title">OptimizePage + Diff 视图</p>
-                  <p class="node-desc">逐段原文 vs 改写对比、优先级筛选、一键复制</p>
+                  <p class="node-desc">逐段原文 vs 改写、changeType 徽章、高亮占位符</p>
+                </div>
+                <div class="node" data-id="fe-generate">
+                  <span class="node-tag tag-feat">业务页面</span>
+                  <span class="node-tag tag-stage3b">3-B</span>
+                  <p class="node-title">GeneratePage + ResumePreview</p>
+                  <p class="node-desc">结构化表单、A4 预览 ↔ 快捷微调、原生打印 PDF 与送审</p>
                 </div>
               </div>
-              <div class="grid-3">
+              <div class="grid-4">
                 <div class="node" data-id="fe-store">
                   <span class="node-tag tag-base">跨页共享</span>
+                  <span class="node-tag tag-stage3b">3-B 扩展</span>
                   <p class="node-title">useWorkspaceStore (Zustand)</p>
-                  <p class="node-desc">共享已上传 fileId、粘贴文本、JD 和选中模型</p>
+                  <p class="node-desc">共享 fileId/文本/JD/模型 + 生成草稿持久化与跨页流转</p>
                 </div>
                 <div class="node" data-id="fe-sse">
                   <span class="node-tag tag-base">流式引擎</span>
                   <p class="node-title">useSSE&lt;TStructured&gt;</p>
-                  <p class="node-desc">fetch + ReadableStream 断行 buffer + 切页自动中止</p>
+                  <p class="node-desc">支持 Review/Optimize/Resume 泛型 + 断行 buffer + 切页中止</p>
                 </div>
                 <div class="node" data-id="fe-ui">
                   <span class="node-tag tag-base">公共积木</span>
                   <p class="node-title">FileUpload / Rag / Stream</p>
-                  <p class="node-desc">上传组件、RAG 命中卡片、打字机 Markdown 输出</p>
+                  <p class="node-desc">上传组件、RAG 标杆卡片、打字机 Markdown 输出</p>
+                </div>
+                <div class="node" data-id="fe-utils">
+                  <span class="node-tag tag-base">导出工具</span>
+                  <span class="node-tag tag-stage3b">3-B</span>
+                  <p class="node-title">utils/resumeFormat.ts</p>
+                  <p class="node-desc">Markdown/纯文本转换、未填占位符检测、逗号词条清洗</p>
                 </div>
               </div>
             </div>
@@ -604,10 +672,10 @@
                   <span class="pill pill-emerald">packages/backend (:3001)</span>
                 </div>
                 <span style="font-size: 12px; color: #64748b"
-                  >路由只管接线，Agent 只管编排，Prompt 独立存放</span
+                  >路由只管接线，Agent 只管编排，Prompt 独立存放，公共底座三端共享</span
                 >
               </div>
-              <div class="grid-3" style="margin-bottom: 10px">
+              <div class="grid-4" style="margin-bottom: 10px">
                 <div class="node" data-id="be-upload">
                   <span class="node-tag tag-base">文件解析</span>
                   <p class="node-title">upload.routes + pdf-worker</p>
@@ -623,6 +691,12 @@
                   <p class="node-title">optimize.routes → optimize.agent</p>
                   <p class="node-desc">RAG + 流式精修 + 防幻觉逐段改写清单</p>
                 </div>
+                <div class="node" data-id="be-generate">
+                  <span class="node-tag tag-feat">生成业务</span>
+                  <span class="node-tag tag-stage3b">3-B</span>
+                  <p class="node-title">generate.routes → generate.agent</p>
+                  <p class="node-desc">复合 RAG 查询 + zh/en 双语写作策略 + ResumeSchema 成品</p>
+                </div>
               </div>
               <div class="grid-3">
                 <div class="node" data-id="be-sse">
@@ -633,12 +707,13 @@
                 <div class="node" data-id="be-rag">
                   <span class="node-tag tag-base">RAG 检索层</span>
                   <p class="node-title">rag/vectorstore.ts</p>
-                  <p class="node-desc">Chroma 原生客户端余弦检索 Top-5 + 超时优雅降级</p>
+                  <p class="node-desc">Chroma 原生余弦检索 Top-5（支持简历与岗位复合查询）+ 超时降级</p>
                 </div>
                 <div class="node" data-id="be-llm">
-                  <span class="node-tag tag-base">模型工厂</span>
+                  <span class="node-tag tag-base">模型与流式容错</span>
+                  <span class="node-tag tag-stage3b">3-B 加固</span>
                   <p class="node-title">config/llm.config.ts</p>
-                  <p class="node-desc">maxRetries:1 + 超时 + 503/429 自动降级 + 内容块提取</p>
+                  <p class="node-desc">自动降级 + consumePhase1Stream 分级断流恢复 + 区分取消与超时</p>
                 </div>
               </div>
             </div>
@@ -656,7 +731,7 @@
                 <div class="node" data-id="ext-chroma">
                   <span class="node-tag tag-ext">向量数据库</span>
                   <p class="node-title">本地 Chroma (:8000)</p>
-                  <p class="node-desc">集合 resume-kb-gemini（484 份简历，2395 个文本块）</p>
+                  <p class="node-desc">集合 resume-kb-gemini（484 份简历，2395 个文本块，三端共用）</p>
                 </div>
                 <div class="node" data-id="ext-gemini">
                   <span class="node-tag tag-ext">大模型 API</span>
@@ -669,7 +744,17 @@
 
           <!-- 图 2：端到端时序调用流 -->
           <section class="panel" id="panel-flow">
-            <div class="timeline">
+            <div class="sub-tabs">
+              <button class="sub-tab-btn active" data-flow="optimize">
+                流向 A · 已有简历（上传 → 点评 → 优化）
+              </button>
+              <button class="sub-tab-btn" data-flow="generate">
+                流向 B · 从零生成（阶段 3-B：表单 → A4 微调导出 → 送审）
+              </button>
+            </div>
+
+            <!-- 流向 A：点评 → 优化 -->
+            <div class="flow-view active" id="flow-optimize">
               <div><span class="phase-banner">阶段 A · 上传解析与全局缓存</span></div>
               <div class="step-row" data-id="be-upload">
                 <div class="step-num">1</div>
@@ -717,8 +802,8 @@
                 <div class="step-num">5</div>
                 <div class="step-actor">Phase 1 流式推理</div>
                 <div>
-                  <div class="step-action">llm.stream() 逐字推送自然语言精修思路</div>
-                  <div class="step-sub">extractChunkText 过滤思考块 → 前端 buffer 拼行渲染 Markdown</div>
+                  <div class="step-action">consumePhase1Stream() 逐字推送自然语言精修思路</div>
+                  <div class="step-sub">extractChunkText 过滤思考块；遇半路断流自动分级恢复</div>
                 </div>
                 <div class="step-data">SSE event: token (高频)</div>
               </div>
@@ -737,8 +822,8 @@
                 <div class="step-num">7</div>
                 <div class="step-actor">OptimizeResultView</div>
                 <div>
-                  <div class="step-action">渲染双栏原文 vs 改写卡片、优先级筛选与 ATS 标签</div>
-                  <div class="step-sub">自动高亮 [待补充: ...] 占位符，提供一键复制</div>
+                  <div class="step-action">渲染双栏原文 vs 改写卡片、changeType 徽章与 ATS 标签</div>
+                  <div class="step-sub">自动高亮 [待补充: ...] 占位符，防御式渲染防旧态白屏</div>
                 </div>
                 <div class="step-data">类型: OptimizeResult</div>
               </div>
@@ -754,18 +839,95 @@
                 <div class="step-data">signal.aborted === true</div>
               </div>
             </div>
+
+            <!-- 流向 B：阶段 3-B 从零生成 → A4 导出 / 送审 -->
+            <div class="flow-view" id="flow-generate">
+              <div><span class="phase-banner">阶段 A · 表单填写与草稿持久化</span></div>
+              <div class="step-row" data-id="fe-generate">
+                <div class="step-num">1</div>
+                <div class="step-actor">GeneratePage</div>
+                <div>
+                  <div class="step-action">填写目标岗位、经历、技能与证书荣誉，支持 zh/en 双语</div>
+                  <div class="step-sub">内置演示模板一键填充；通过 .refine() 兼容无全职经历的应届生</div>
+                </div>
+                <div class="step-data">store: generateDraft</div>
+              </div>
+
+              <div class="step-row" data-id="fe-sse">
+                <div class="step-num">2</div>
+                <div class="step-actor">useSSE&lt;Resume&gt;</div>
+                <div>
+                  <div class="step-action">POST /api/generate/stream 建立 SSE 长连接</div>
+                  <div class="step-sub">GenerateRequestSchema.safeParse 校验入参 → setupSSE 推流</div>
+                </div>
+                <div class="step-data">body: { targetRole, language, ... }</div>
+              </div>
+
+              <div><span class="phase-banner">阶段 B · 复合查询 RAG 检索</span></div>
+              <div class="step-row" data-id="be-generate">
+                <div class="step-num">3</div>
+                <div class="step-actor">generate.agent</div>
+                <div>
+                  <div class="step-action">buildGenerateRagQuery() 拼接岗位 + 技能 + 核心经历</div>
+                  <div class="step-sub">调 Chroma 检出 Top-5 同岗位高分简历标杆，实时推给前端</div>
+                </div>
+                <div class="step-data">SSE event: retrieved</div>
+              </div>
+
+              <div><span class="phase-banner">阶段 C · 两阶段生成与半路断流恢复</span></div>
+              <div class="step-row" data-id="be-llm">
+                <div class="step-num">4</div>
+                <div class="step-actor">Phase 1 流式策略</div>
+                <div>
+                  <div class="step-action">consumePhase1Stream() 流式推送中/英写作策略</div>
+                  <div class="step-sub">起步断流 (&lt;200字) 自动切备选重跑；吐出大半 (≥200字) 保正文接力</div>
+                </div>
+                <div class="step-data">SSE event: token (高频)</div>
+              </div>
+
+              <div class="step-row" data-id="shared-generate">
+                <div class="step-num">5</div>
+                <div class="step-actor">Phase 2 成品生成</div>
+                <div>
+                  <div class="step-action">喂入 Phase 1 策略 + 原始素材，输出纯净 ResumeSchema</div>
+                  <div class="step-sub">严格防造假：缺量化数据标 [待补充: ...]，证书无输入返回空数组</div>
+                </div>
+                <div class="step-data">SSE event: structured → done</div>
+              </div>
+
+              <div><span class="phase-banner">阶段 D · A4 预览微调、导出与三端闭环</span></div>
+              <div class="step-row" data-id="fe-utils">
+                <div class="step-num">6</div>
+                <div class="step-actor">ResumePreview</div>
+                <div>
+                  <div class="step-action">A4 预览 ↔ 受控表单快捷微调（含 SkillCommaInput 防吞逗号）</div>
+                  <div class="step-sub">原生 @media print 导出高清矢量 PDF（打印前弹窗拦截未填占位符）或复制 Markdown</div>
+                </div>
+                <div class="step-data">window.print() / resumeToMarkdown()</div>
+              </div>
+
+              <div class="step-row" data-id="fe-store">
+                <div class="step-num" style="background: #059669">7</div>
+                <div class="step-actor">闭环流转</div>
+                <div>
+                  <div class="step-action">一键「送去点评」或「送去优化」，打通三大页面</div>
+                  <div class="step-sub">将成品转为纯文本写入 useWorkspaceStore.pastedText，跳转即用</div>
+                </div>
+                <div class="step-data">navigate('/review' | '/optimize')</div>
+              </div>
+            </div>
           </section>
 
-          <!-- 图 3：微观引擎 5 道护栏 -->
+          <!-- 图 3：微观引擎 6 道护栏 -->
           <section class="panel" id="panel-engine">
             <div class="engine-list">
               <div class="engine-card" data-id="be-rag">
                 <div>
                   <span class="pill pill-indigo">Step 1 · RAG 检索</span>
-                  <h3 style="margin: 8px 0 4px; font-size: 15px">searchSimilarResumes(resumeText, 5)</h3>
+                  <h3 style="margin: 8px 0 4px; font-size: 15px">searchSimilarResumes(query, 5)</h3>
                   <p style="margin: 0; font-size: 13px; color: #475569; line-height: 1.6">
-                    先将简历截断并调用 <code>gemini-embedding-001</code> 算出向量，再去 Chroma
-                    集合 <code>resume-kb-gemini</code> 按余弦距离找出最像的 5 份标杆片段。
+                    点评/优化直接传简历正文，生成页用 <code>buildGenerateRagQuery</code> 拼装复合查询；由
+                    <code>gemini-embedding-001</code> 算向量后在 Chroma 集合 <code>resume-kb-gemini</code> 检索 Top-5 标杆。
                   </p>
                 </div>
                 <div class="guard-box">
@@ -777,45 +939,46 @@
               <div class="engine-card" data-id="be-llm">
                 <div>
                   <span class="pill pill-emerald">Step 2 · Phase 1 流式推理</span>
-                  <h3 style="margin: 8px 0 4px; font-size: 15px">runWithFallback + createGeminiChat(true)</h3>
+                  <h3 style="margin: 8px 0 4px; font-size: 15px">runWithFallback + createTimeoutSignal</h3>
                   <p style="margin: 0; font-size: 13px; color: #475569; line-height: 1.6">
-                    把参考标杆、JD、待优化简历用显式 <code>===</code> 分隔符拼进 Prompt，先流式吐字，让用户
-                    1~2 秒就看到内容，消除白屏焦虑。
+                    把参考标杆、JD、用户输入用显式 <code>===</code> 分隔符拼进 Prompt，先流式吐字让用户
+                    1~2 秒见字；同时将客户端断开信号与 90s 超时信号组合透传。
                   </p>
                 </div>
                 <div class="guard-box">
-                  <strong>护栏 2 · 防假死 &amp; 主备自动降级</strong>
-                  显式设 <code>maxRetries: 1</code> + 90s 超时信号；主模型 <code>gemini-3.8-flash</code> 遇 503/429 自动切
-                  <code>gemini-3.5-flash-lite</code>。
+                  <strong>护栏 2 · 降级重试 &amp; 区分「取消」与「超时」</strong>
+                  设 <code>maxRetries: 1</code>；用户主动取消（<code>userSignal.aborted</code>）绝不重试省 Token，服务端
+                  <code>503/429/TimeoutError</code> 自动从 <code>gemini-3.8-flash</code> 切至 <code>gemini-3.5-flash-lite</code>。
                 </div>
               </div>
 
               <div class="engine-card" data-id="be-llm">
                 <div>
-                  <span class="pill pill-sky">Step 2.5 · 流式消费与中断</span>
-                  <h3 style="margin: 8px 0 4px; font-size: 15px">extractChunkText() + signal.aborted</h3>
+                  <span class="pill pill-sky">Step 2.5 · 流式消费与半路恢复（3-B 升级）</span>
+                  <h3 style="margin: 8px 0 4px; font-size: 15px">consumePhase1Stream() + extractChunkText()</h3>
                   <p style="margin: 0; font-size: 13px; color: #475569; line-height: 1.6">
-                    <code>for await</code> 循环接收 Gemini 分片，每收一块先提取纯文本，再检查客户端是否断连，没断就通过 SSE 立即推出去。
+                    三端 Agent 统一走公共消费器：提取纯文本防思考块乱码，并在遇到 Google 高峰期裸 503 JSON 引发的
+                    <code>Failed to parse stream</code> 时分级自愈。
                   </p>
                 </div>
                 <div class="guard-box">
-                  <strong>护栏 3 · 思考块兼容防乱码</strong>
-                  同时兼容 <code>string</code> 和内容块数组，只提取 <code>type === 'text'</code> 片段，彻底杜绝输出
-                  <code>[object Object]</code>。
+                  <strong>护栏 3 &amp; 4 · 防乱码 + 断流分级恢复</strong>
+                  只拼 <code>type === 'text'</code> 杜绝 <code>[object Object]</code>；起步断流（&lt;200 字）抛给外层切备选模型重跑，中后段断流（≥200 字）保留已有正文无缝接力进 Phase 2。
                 </div>
               </div>
 
-              <div class="engine-card" data-id="be-optimize">
+              <div class="engine-card" data-id="be-generate">
                 <div>
                   <span class="pill pill-indigo">Step 3 · Phase 2 结构化提取</span>
-                  <h3 style="margin: 8px 0 4px; font-size: 15px">withStructuredOutput(OptimizeResultSchema)</h3>
+                  <h3 style="margin: 8px 0 4px; font-size: 15px">withStructuredOutput(Review / Optimize / Resume Schema)</h3>
                   <p style="margin: 0; font-size: 13px; color: #475569; line-height: 1.6">
-                    非流式调用模型，强制按 Zod 图纸输出逐段 Diff 清单和 ATS 关键词，最后再做一次 <code>Schema.parse()</code> 兜底。
+                    非流式调用模型，强制按共享 Zod 图纸输出评分卡、逐段 Diff 清单或成品简历 JSON，最后再做一次
+                    <code>Schema.parse()</code> 运行时兜底（并由 <code>unhandledRejection</code> 拦截游离流异常）。
                   </p>
                 </div>
                 <div class="guard-box">
-                  <strong>护栏 4 &amp; 5 · 文卡一致 + 防幻觉</strong>
-                  把 Phase 1 正文喂进 Phase 2 防止“思路与卡片打架”；严格禁用 <code>.nullable()</code>，并要求缺失数据标为 <code>[待补充: ...]</code> 绝不造假。
+                  <strong>护栏 5 &amp; 6 · 文卡一致 + 三层防幻觉联防</strong>
+                  把 Phase 1 正文喂进 Phase 2 防止“思路与卡片打架”；严格禁用 <code>.nullable()</code>，Schema + Prompt + UI 三层联防，缺指标统一标 <code>[待补充: ...]</code> 绝不造假。
                 </div>
               </div>
             </div>
@@ -878,44 +1041,58 @@
         'shared-optimize': {
           badge: '共享层 · 优化契约',
           title: 'optimize.schema.ts（优化图纸）',
-          why: '定义简历优化请求体与逐段「原文 vs 改写」Diff 清单结构，并直接把防幻觉规则（缺失模块标 [当前简历缺失此项]、缺失指标标 [待补充: ...]）写进契约。',
+          why: '定义简历优化请求体与逐段「原文 vs 改写」Diff 清单结构，并直接把防幻觉规则（缺失模块标 [当前简历缺失此项]、缺失指标标 [待补充: ...]）与 changeType 四类标签写进契约。',
           files: ['packages/shared/src/schemas/optimize.schema.ts'],
           points: [
-            'OptimizeItemSchema：section / original / suggested / reason / priority',
+            'OptimizeItemSchema：section / original / suggested / reason / priority / changeType',
             'OptimizeResultSchema：items + atsKeywords + overallAdvice',
-            '前端 OptimizeResultView 与后端 optimize.agent 100% 共享同一份类型',
+            '新增 changeType 时只改 Schema / Prompt / 前端卡片，Agent 与 Route 零侵入自动贯通',
+          ],
+        },
+        'shared-generate': {
+          badge: '共享层 · 生成与成品契约（阶段 3-B）',
+          title: 'generate.schema.ts & resume.schema.ts',
+          why: '把「输入表单」和「纯净成品简历」拆成两份独立契约：既用 .refine() 兼容无全职经历的应届生，又保证成品 ResumeSchema 可直接供 A4 预览、导出与后续功能复用。',
+          files: [
+            'packages/shared/src/schemas/generate.schema.ts',
+            'packages/shared/src/schemas/resume.schema.ts',
+          ],
+          points: [
+            'GenerateRequestSchema：支持 zh/en 双语、工作/项目二选一 .refine() 校验、可选证书荣誉输入',
+            'ResumeSchema：personalInfo / summary / education / workExperience / projects / skills / certifications',
+            '遵循 Gemini 规范：只用 .optional() 禁 .nullable()，数组字段默认空数组 [] 减少判空',
           ],
         },
         'fe-layout': {
           badge: '前端底座 · 路由与壳子',
           title: 'App.tsx & AppLayout.tsx',
-          why: '把顶栏导航和 /api/health 探活抽到全站顶层：切页不会重复发健康检查请求，还能把后端 .env 的默认模型同步到全局 Store。',
+          why: '把顶栏导航和 /api/health 探活抽到全站顶层：切页不会重复发健康检查请求，还能把后端 .env 的默认模型同步到全局 Store；打印导出 PDF 时自动通过 print:hidden 隐藏顶栏。',
           files: [
             'packages/frontend/src/App.tsx',
             'packages/frontend/src/components/AppLayout.tsx',
           ],
           points: [
-            'react-router-dom：支持 /review、/optimize，预留 /generate、/knowledge',
+            'react-router-dom：已打通 /review、/optimize、/generate，预留 /knowledge',
             'syncDefaultModelOnce：只在首次打开时同步默认模型，不覆盖用户手动选择',
           ],
         },
         'fe-store': {
-          badge: '前端底座 · 跨页共享',
+          badge: '前端底座 · 跨页共享（3-B 扩展）',
           title: 'useWorkspaceStore（Zustand）',
-          why: '类比把几个 useState 提到组件外面全局共享，且不需要套 Provider。点评页上传的 PDF 或粘贴的 JD，切到优化页自动带过去，无需重传。',
+          why: '类比把全站共用的 useState 提到组件外面共享，且无需 Provider。不仅实现点评 → 优化免重传，阶段 3-B 还存下了生成页草稿与成品流转，支持生成后一键送去点评或优化。',
           files: ['packages/frontend/src/store/useWorkspaceStore.ts'],
           points: [
-            'create<WorkspaceState>((set) => ...)：约 45 行搞定全站状态',
+            '共享 uploadResult / pastedText / jobDescription / model / generateDraft',
             '选择器订阅 useWorkspaceStore((s) => s.model) 避免无关组件重渲染',
           ],
         },
         'fe-sse': {
           badge: '前端底座 · 流式引擎',
           title: 'useSSE<TStructured> Hook',
-          why: '浏览器原生 EventSource 只支持 GET，传不了几千字简历；因此用 fetch + ReadableStream 自己消费 POST SSE 流。',
+          why: '浏览器原生 EventSource 只支持 GET，传不了几千字简历或复杂表单；因此用 fetch + ReadableStream 自己消费 POST SSE 流，三页 100% 复用。',
           files: ['packages/frontend/src/hooks/useSSE.ts'],
           points: [
-            '泛型 <TStructured>：点评页传 ReviewResult，优化页传 OptimizeResult',
+            '泛型 <TStructured>：点评传 ReviewResult，优化传 OptimizeResult，生成传 Resume',
             'buffer 缓冲：保留每次分片最后半行，防止 JSON 截断崩溃',
             'useEffect 卸载清理：用户中途切页自动 abort()，立即帮后端省 Token',
           ],
@@ -923,7 +1100,7 @@
         'fe-ui': {
           badge: '前端底座 · 公共组件',
           title: 'FileUpload / RagReferences / StreamOutput',
-          why: '这三个积木在点评页和优化页 100% 复用，只需给 StreamOutput 传不同的 title 即可。',
+          why: '这三个积木在点评、优化、生成三页高度复用（RagReferences 与 StreamOutput 三页通用），只需传不同标题和文案即可。',
           files: [
             'packages/frontend/src/components/FileUpload.tsx',
             'packages/frontend/src/components/RagReferences.tsx',
@@ -932,7 +1109,18 @@
           points: [
             'FileUpload：拖拽上传、展示文件大小与字数',
             'RagReferences：展示命中的 Chroma 标杆与余弦相似度百分比',
-            'StreamOutput：react-markdown 打字机流式展示 Phase 1 报告',
+            'StreamOutput：react-markdown 打字机流式展示 Phase 1 报告/写作策略',
+          ],
+        },
+        'fe-utils': {
+          badge: '前端底座 · 格式化与导出工具（阶段 3-B）',
+          title: 'utils/resumeFormat.ts',
+          why: '把成品 Resume JSON 转换成可复制的 Markdown、可送去点评/优化的纯文本，并提供 [待补充: ...] 占位符检测与逗号标签清洗工具。',
+          files: ['packages/frontend/src/utils/resumeFormat.ts'],
+          points: [
+            'resumeToMarkdown / resumeToPlainText：中英文标题自适应 + 证书荣誉防御式过滤',
+            'findUnfilledPlaceholders：打印导出 PDF 前扫描未填占位符，防止误投带占位符的简历',
+            'parseTagList：配合 SkillCommaInput 清洗中英文逗号与空白字符',
           ],
         },
         'fe-review': {
@@ -951,14 +1139,29 @@
         'fe-optimize': {
           badge: '前端业务 · 简历优化',
           title: 'OptimizePage & OptimizeResultView',
-          why: '展示逐段「原文（红）vs 改写（绿）+ 理由」双栏对比卡片，支持按高/中/低优先级筛选、一键复制改写稿与 ATS 关键词。',
+          why: '展示逐段「原文（红）vs 改写（绿）+ 理由」双栏对比卡片，支持按优先级筛选、changeType 彩色徽章、一键复制改写稿与 ATS 关键词。',
           files: [
             'packages/frontend/src/pages/OptimizePage.tsx',
             'packages/frontend/src/components/OptimizeResultView.tsx',
           ],
           points: [
             'renderSuggestedText：正则识别 [待补充: ...] 并高亮成黄色提醒块',
-            '缺失模块检测：[当前简历缺失此项] 自动显示“建议新增模块”徽章',
+            '防御式渲染：changeTypeStyle 判空防 HMR 热更新旧 state 白屏',
+          ],
+        },
+        'fe-generate': {
+          badge: '前端业务 · 简历生成（阶段 3-B）',
+          title: 'GeneratePage & ResumePreview',
+          why: '左侧提供支持应届生与演示填充的结构化表单，右侧支持「A4 预览 ↔ 受控表单快捷微调」双态切换、原生 @media print 导出高清矢量 PDF，以及一键送去点评/优化。',
+          files: [
+            'packages/frontend/src/pages/GeneratePage.tsx',
+            'packages/frontend/src/components/ResumePreview.tsx',
+            'packages/frontend/src/index.css',
+          ],
+          points: [
+            'SkillCommaInput：聚焦保留原始输入、失焦规范化，解决受控输入吞逗号/空格痛点',
+            '原生 @media print + @page A4 + break-inside: avoid，导出 ATS 可解析的矢量文字 PDF',
+            '一键送去点评/优化：转纯文本写入 useWorkspaceStore.pastedText 后跳转',
           ],
         },
         'be-upload': {
@@ -978,7 +1181,7 @@
         'be-review': {
           badge: '后端业务 · 点评链路',
           title: 'review.routes → review.agent → review.prompt',
-          why: '路由层只管“校验入参 + 读文本 + 建 SSE + 调 Agent”，业务逻辑全在 review.agent.ts 中按三步线性编排。',
+          why: '路由层只管“校验入参 + 读文本 + 建 SSE + 调 Agent”，业务逻辑全在 review.agent.ts 中按三步线性编排，并共享最新的断流分级恢复能力。',
           files: [
             'packages/backend/src/routes/review.routes.ts',
             'packages/backend/src/agents/review.agent.ts',
@@ -986,12 +1189,13 @@
           ],
           points: [
             'Agent 不碰 Express req/res，全部靠 callbacks 解耦，方便未来单测',
+            'Phase 1 走公共 consumePhase1Stream，Phase 2 走 ReviewResultSchema',
           ],
         },
         'be-optimize': {
           badge: '后端业务 · 优化链路',
           title: 'optimize.routes → optimize.agent → optimize.prompt',
-          why: '与点评 Agent 结构同构，但 Prompt 重点强化了“防幻觉铁律”：严禁虚构经历与虚假业绩数字，严禁捏造原文。',
+          why: '与点评 Agent 结构同构，Prompt 重点强化“防幻觉铁律”：严禁虚构经历与虚假业绩数字，严禁捏造原文，并输出四类 changeType 改写标签。',
           files: [
             'packages/backend/src/routes/optimize.routes.ts',
             'packages/backend/src/agents/optimize.agent.ts',
@@ -1002,10 +1206,25 @@
             'OptimizeResultSchema.parse() 做最终运行时强校验',
           ],
         },
+        'be-generate': {
+          badge: '后端业务 · 生成链路（阶段 3-B）',
+          title: 'generate.routes → generate.agent → generate.prompt',
+          why: '面向“从零写简历”场景：先拼复合查询检索同岗位高分简历标杆，Phase 1 流式输出中/英文写作策略，Phase 2 生成严格遵循 ResumeSchema 的纯净成品简历。',
+          files: [
+            'packages/backend/src/routes/generate.routes.ts',
+            'packages/backend/src/agents/generate.agent.ts',
+            'packages/backend/src/prompts/generate.prompt.ts',
+          ],
+          points: [
+            'buildGenerateRagQuery：拼接目标岗位、技能、经历与 JD 精准检索同类标杆',
+            'zh/en 双语 Prompt 防造假：禁止借用标杆经历，缺失量化数据统一标 [待补充: ...]',
+            '同样 100% 复用底座的 sse.middleware、vectorstore 与 llm.config 容错层',
+          ],
+        },
         'be-sse': {
           badge: '后端底座 · 流式推流',
           title: 'sse.middleware.ts（SSE 中间件）',
-          why: '统一设置 text/event-stream、X-Accel-Buffering: no 并 flushHeaders()，按标准 event/data 格式推送。',
+          why: '统一设置 text/event-stream、X-Accel-Buffering: no 并 flushHeaders()，按标准 event/data 格式推送，三端业务路由共享。',
           files: ['packages/backend/src/middleware/sse.middleware.ts'],
           points: [
             '关键避坑：POST SSE 必须监听 res.on("close") + !res.writableEnded，不能监听 req.on("close")',
@@ -1015,27 +1234,32 @@
         'be-rag': {
           badge: '后端底座 · RAG 检索',
           title: 'rag/vectorstore.ts（Chroma 客户端）',
-          why: '绕过 LangChain 包装器，直接使用原生 chromadb JS 客户端；自己用 gemini-embedding-001 算向量后再查余弦距离。',
+          why: '绕过 LangChain 包装器，直接使用原生 chromadb JS 客户端；自己用 gemini-embedding-001 算向量后再查余弦距离，点评/优化/生成三端共用。',
           files: ['packages/backend/src/rag/vectorstore.ts'],
           points: [
             '相似度 = 1 - cosine_distance，开发日志可清晰排查检索质量',
+            '点评/优化直接传简历正文，生成页传入岗位+经历复合查询',
             '带超时保护，Chroma 未启动时返回空数组 + warning 优雅降级',
           ],
         },
         'be-llm': {
-          badge: '后端底座 · 模型工厂',
+          badge: '后端底座 · 模型工厂与流式容错（3-B 加固）',
           title: 'config/llm.config.ts',
-          why: '类比前端封装 axios.create() + 失败重试拦截器：集中收口 API Key、maxRetries: 1、超时和主备模型切换，业务层无需操心网络抖动。',
-          files: ['packages/backend/src/config/llm.config.ts'],
+          why: '类比前端封装 axios.create() + 拦截器重试：集中收口 API Key、maxRetries: 1、超时、主备降级与 Phase 1 断流自愈，三端 Agent 同时受益。',
+          files: [
+            'packages/backend/src/config/llm.config.ts',
+            'packages/backend/src/index.ts',
+          ],
           points: [
-            'runWithFallback<T>：主 gemini-3.8-flash 遇 503/429 自动切 gemini-3.5-flash-lite',
-            'extractChunkText：兼容 string 和思考模型内容块数组，防止 [object Object]',
+            'consumePhase1Stream：应对 Google 裸 503 导致的 Failed to parse stream，起步断流 (<200字) 切备选重试，中后段断流 (≥200字) 保正文接力 Phase 2',
+            '精准区分 userSignal.aborted（用户取消绝不重试）与 isTimeoutError（超时自动切备选）',
+            'formatLLMErrorMessage 统一翻译中文错误 + index.ts 拦截 SDK 游离流 rejection 防崩进程',
           ],
         },
         'ext-chroma': {
           badge: '外部服务 · 向量库',
           title: '本地 Chroma（resume-kb-gemini）',
-          why: '存储 484 份参考简历切分后的 2,395 段文本及其 Gemini Embedding 向量，用来给点评和优化提供真实同岗位标杆。',
+          why: '存储 484 份参考简历切分后的 2,395 段文本及其 Gemini Embedding 向量，给点评、优化和生成提供真实同岗位标杆。',
           files: ['chroma/chroma.sqlite3'],
           points: [
             '启动命令：chroma run --path ./chroma（默认端口 8000）',
@@ -1083,6 +1307,16 @@
           document.querySelectorAll('.panel').forEach((p) => p.classList.remove('active'));
           btn.classList.add('active');
           document.getElementById(`panel-${btn.dataset.tab}`).classList.add('active');
+        });
+      });
+
+      // 图 2 数据流子视图切换（流向 A：点评→优化 / 流向 B：从零生成）
+      document.querySelectorAll('.sub-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.sub-tab-btn').forEach((b) => b.classList.remove('active'));
+          document.querySelectorAll('.flow-view').forEach((v) => v.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById(`flow-${btn.dataset.flow}`).classList.add('active');
         });
       });
 

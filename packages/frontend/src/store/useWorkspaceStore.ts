@@ -203,6 +203,9 @@ interface WorkspaceState {
   generatedResume: Resume | null;
   generatedLanguage: ResumeLanguage;
 
+  /** 知识库变动版本号（上传/删除后自增，触发顶栏重新拉取 /api/health 更新 RAG 条数） */
+  kbVersion: number;
+
   setInputMode: (mode: ResumeInputMode) => void;
   setUploadResult: (result: UploadResumeResponse | null) => void;
   setPastedText: (text: string) => void;
@@ -217,6 +220,7 @@ interface WorkspaceState {
   setGeneratedResume: (resume: Resume | null, language?: ResumeLanguage) => void;
   resetGenerateDraft: () => void;
   sendResumeToWorkspace: (plainText: string) => void;
+  bumpKbVersion: () => void;
 }
 
 export const useWorkspaceStore = create<WorkspaceState>((set) => ({
@@ -230,6 +234,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set) => ({
   generateDraft: createEmptyGenerateDraft(),
   generatedResume: null,
   generatedLanguage: 'zh',
+  kbVersion: 0,
 
   setInputMode: (inputMode) => set({ inputMode }),
   setUploadResult: (uploadResult) => set({ uploadResult }),
@@ -270,4 +275,8 @@ export const useWorkspaceStore = create<WorkspaceState>((set) => ({
       uploadResult: null,
       pastedText: plainText,
     }),
+  bumpKbVersion: () =>
+    set((state) => ({
+      kbVersion: state.kbVersion + 1,
+    })),
 }));

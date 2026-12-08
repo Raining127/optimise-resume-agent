@@ -27,21 +27,19 @@ const ACTIVE_NAV_LINKS = [
   { to: '/review', label: '简历点评', icon: FileCheck2 },
   { to: '/optimize', label: '简历优化', icon: Wand2 },
   { to: '/generate', label: '简历生成', icon: FilePlus2 },
-] as const;
-
-const UPCOMING_NAV_ITEMS = [
-  { label: '知识库', icon: FolderOpen },
+  { to: '/knowledge', label: '知识库', icon: FolderOpen },
 ] as const;
 
 /**
  * 全站公共布局外壳：
- * - 统一顶部导航栏（多页切换 + 即将上线占位）
- * - 顶层统一执行一次 /api/health 探活，避免切页重复请求
+ * - 统一顶部导航栏（多页切换）
+ * - 顶层统一执行 /api/health 探活（知识库增删时通过 kbVersion 联动刷新条数）
  * - 同步后端 .env 默认模型到 Zustand 工作区
  */
 export function AppLayout() {
   const [health, setHealth] = useState<HealthStatus | null>(null);
   const syncDefaultModelOnce = useWorkspaceStore((s) => s.syncDefaultModelOnce);
+  const kbVersion = useWorkspaceStore((s) => s.kbVersion);
 
   useEffect(() => {
     let active = true;
@@ -60,7 +58,7 @@ export function AppLayout() {
     return () => {
       active = false;
     };
-  }, [syncDefaultModelOnce]);
+  }, [syncDefaultModelOnce, kbVersion]);
 
   return (
     <div className="min-h-screen bg-slate-50 print:min-h-0 print:bg-white">
@@ -101,20 +99,6 @@ export function AppLayout() {
                 <Icon className="h-3.5 w-3.5" />
                 {label}
               </NavLink>
-            ))}
-
-            {UPCOMING_NAV_ITEMS.map(({ label, icon: Icon }) => (
-              <span
-                key={label}
-                title="后续阶段即将上线"
-                className="inline-flex cursor-not-allowed items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-slate-400"
-              >
-                <Icon className="h-3.5 w-3.5" />
-                {label}
-                <span className="rounded bg-slate-200/80 px-1 py-0.5 text-[10px] text-slate-500">
-                  待开发
-                </span>
-              </span>
             ))}
           </nav>
 

@@ -7,6 +7,7 @@ import { uploadRouter } from './routes/upload.routes.js';
 import { reviewRouter } from './routes/review.routes.js';
 import { optimizeRouter } from './routes/optimize.routes.js';
 import { generateRouter } from './routes/generate.routes.js';
+import { knowledgeRouter } from './routes/knowledge.routes.js';
 
 /**
  * 兜底拦截 @google/generative-ai@0.24.1 流中止时的上游已知未捕获拒绝：
@@ -38,12 +39,13 @@ app.use(express.json({ limit: '5mb' }));
 // 确保上传目录就绪
 ensureUploadDir();
 
-// 挂载核心路由（健康检查 + 文件上传解析 + 流式点评 + 流式优化 + 流式简历生成）
+// 挂载核心路由（健康检查 + 文件上传解析 + 流式点评 + 流式优化 + 流式简历生成 + 知识库管理）
 app.use('/api/health', healthRouter);
 app.use('/api/upload', uploadRouter);
 app.use('/api/review', reviewRouter);
 app.use('/api/optimize', optimizeRouter);
 app.use('/api/generate', generateRouter);
+app.use('/api/knowledge', knowledgeRouter);
 
 // 全局兜底错误处理
 app.use(
